@@ -1,0 +1,6 @@
+'LastSuccess.horizonTwo_open' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LastSuccess.three_history_value' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LastSuccess.oracle2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LastSuccess.horizonTwo' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LastSuccess.oracle3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LastSuccess.horizonThree' depends on axioms: [propext, Classical.choice, Quot.sound]

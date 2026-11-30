@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\ensuremath{\square}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\DeclareMathOperator{\Unif}{Unif}
+\title{Exact minimax last-success stopping at short horizons}
+\author{}
+\date{1 December 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+Observe \(n\) independent Bernoulli trials with common unknown parameter
+\(p\). A policy can stop on a success and wins precisely when it stops
+on the last success. Let \(W_\pi(p)\) be its win probability and
+\(V_n(p)=\max_{1\le j\le n}j p(1-p)^{j-1}\) the known-odds oracle value.
+For the two horizons here, this formula follows by backward induction.
+With \(j\) trials remaining, accepting a current success has value
+\((1-p)^{j-1}\), while continuing has the optimal value for \(j-1\)
+trials. For \(n=2,3\) this gives oracle thresholds \(p=1/2\) and \(p=1/3\).
+Paindaveine \cite[Section~6]{odds} gives asymptotic minimax results and
+raises the fixed-horizon characterization.
+
+\begin{theorem}
+At horizon \(2\), the minimax regret is \(1/9\). An optimal policy takes
+the first success with probability \(1/9\) and any available final success.
+At horizon \(3\), let
+\[
+ B(p)=p(1-p)(1-2p),\qquad k=\frac1{6\sqrt3},\qquad
+ b_*=\max_{0\le p\le1/2}\frac{V_3(p)-p}{B(p)+k}.
+\]
+The minimax regret is \(kb_*\), approximately \(0.09242\).
+An optimal policy skips trial 1, accepts on history \(01\) at trial 2
+with probability \(b_*\), and accepts any available final success.
+\end{theorem}
+\begin{proof}
+Accepting any available final success weakly improves every rule. All
+win-probability functions are polynomials in \(p\) for these finite
+horizons. By continuity the supremum over \((0,1)\) equals the maximum
+on \([0,1]\).
+
+At horizon \(2\), write \(q\) for the probability of accepting at time 1
+given a success. The win probability is \(p+q p(1-2p)\), and the oracle
+has value \(p+[p(1-2p)]_+\). The maximum regrets on the two sides of
+\(1/2\) are \((1-q)/8\) and \(q\), since \(p(1-2p)\) has maximum
+\(1/8\) on the lower interval and minimum \(-1\) on the upper.
+Equating the two gives the minimizer \(q=1/9\).
+
+At horizon \(3\), let \(a\) be the acceptance probability at time 1
+on a success, \(b\) the acceptance probability on raw history \(01\),
+and \(d\) the probability of reaching and accepting at time 2 conditional
+on raw history \(11\). Thus \(a,b\in[0,1]\) and \(d\in[0,1-a]\).
+Every randomized policy with final acceptance has win probability
+\[
+ W_\pi(p)=p+aA(p)+bB(p)+dD(p),\qquad
+ A(p)=p(1-3p+p^2),\quad D(p)=p^2(1-2p).
+\]
+Indeed, starting with the rule that only takes the final success,
+an acceptance at time 1 replaces a future win of probability \(p\)
+by two failures of probability \((1-p)^2\). An acceptance at time 2
+replaces a final success by a final failure. The probabilities of
+these early acceptances are \(ap\) and \(p[(1-p)b+pd]\).
+
+On \(0\le p\le1/3\), the oracle value is \(3p(1-p)^2\), and
+\(V_3-p-B=A\le -1+4\sqrt6/9<k\) by differentiating the cubic.
+On \(1/3\le p\le1/2\), it is \(2p(1-p)\) and
+\(V_3-p-B=D\le 1/27<k\). Thus \(0<b_*<1\), and a maximizing
+\(p_L\) is interior since the ratio is zero at both endpoints and
+positive somewhere inside. On \(p\ge1/2\), \(V_3(p)=p\) and
+\(-B(p)\) has maximum \(k\) at \(p_H=(3+\sqrt3)/6\).
+It follows that the policy \((a,b,d)=(0,b_*,0)\) has regret at most
+\(kb_*\) everywhere, with equality at \(p_L\) and \(p_H\).
+
+For a matching lower bound, put positive probability on each of
+\(p_L,p_H\) so the weighted mean of \(B\) vanishes. This is possible
+because \(B(p_L)>0>B(p_H)\). At the two support points,
+\[
+ \frac{A(p)}{B(p)}
+ =1-\frac{p^2}{(1-p)(1-2p)},\qquad
+ \frac{D(p)}{B(p)}=\frac{p}{1-p}.
+\]
+Both ratios are smaller at \(p_L\) than at \(p_H\): the first lies on
+opposite sides of one, and the second is increasing. The weighted
+means of \(A,D\) are therefore nonpositive. Since \(a,d\ge0\), no
+policy has larger weighted win probability than \((0,b_*,0)\).
+Every policy's worst-case regret is at least its weighted regret,
+which is at least \(kb_*\). This matches the upper bound.
+\end{proof}
+
+\section{Four trials}
+At horizon four the minimax regret lies in
+\([0.100139914728630,\,0.100139914728631]\).
+An exact optimal policy mixes two rules, both of which accept an available
+success at trial 4. Rule A also accepts on history \texttt{001} at trial 3.
+Rule B also accepts on \texttt{01} at trial 2 and on \texttt{001} at trial 3.
+Both skip all other early successes. Before observing any trials, choose
+rule B with probability \(w_*\), approximately \(0.582011251961143\).
+
+\subsection{Exact characterisation}
+Write \(q=1-p\), and define
+\begin{align*}
+ A(p)&=2pq^3+2p^2q^2+3p^3q+p^4,\\
+ B(p)&=pq^3-p^2q^2-p^3q .
+\end{align*}
+The mixture with rule B weight \(w\) wins with probability \(A(p)+wB(p)\).
+Define
+\begin{align*}
+ L(w)&=\max_{p\in[0.151,\,0.153]}\{4pq^3-A(p)-wB(p)\},\\
+ H(w)&=\max_{p\in[0.715,\,0.718]}\{p-A(p)-wB(p)\}.
+\end{align*}
+There is a unique \(w_*\in[0.5820112519,\,0.5820112520]\) such that
+\(L(w_*)=H(w_*)\). The exact minimax regret is this common value.
+
+\subsection{Proof and certificate}
+\begin{enumerate}
+\item Final acceptance weakly improves every rule. Fixing the rule's
+  internal randomness gives a deterministic mask on the seven early
+  success histories. Enumerating the 16 outcomes for each of the 128
+  masks gives 35 distinct win polynomials, counting winning outcomes
+  by number of successes. Win probabilities of randomized rules with
+  final acceptance lie in their convex hull.
+\item The oracle recursion is \(V_0=0\) and
+  \(V_j=qV_{j-1}+p\max(q^{j-1},V_{j-1})\). Expanding through \(j=4\)
+  gives \(V_4(p)=\max_{1\le j\le4}jpq^{j-1}\). Consecutive branches
+  exchange order at \(p=1/j\) for \(j=2,3,4\), so branch 4 applies
+  on the low interval and branch 1 on the high interval. By continuity
+  the supremum on \((0,1)\) equals the maximum on \([0,1]\).
+\item At both ends of the bracket for \(w_*\), rational Bernstein
+  bounds show that regret outside the low and high intervals is at
+  most \(D=0.100139914728630\). The same bound holds throughout the
+  bracket by convex interpolation in \(w\). A rational two-point prior
+  certifies a lower bound strictly greater than \(D\) for every rule.
+  Thus the maximum regret throughout the bracket is \(\max(L,H)\).
+\item At the lower bracket endpoint, a sampled low-interval regret
+  exceeds a certified upper bound for the high interval. At the upper
+  endpoint, a sampled high-interval regret exceeds an upper bound for
+  the low interval. The certificate gives \(B>0\) on the low interval
+  and \(B<0\) on the high interval. The maxima are continuous, \(L\)
+  decreases strictly, and \(H\) increases strictly. This proves
+  existence and uniqueness of \(w_*\) in the bracket.
+\item Let \(x,y\) be any maximisers in the low and high intervals at
+  \(w_*\). Put probability \(-B(y)/(B(x)-B(y))\) at \(x\) and the
+  remaining probability at \(y\). This prior ties rules A and B.
+  For every other pure win polynomial \(C\), the certificate checks
+  \[
+    -B(y)(A(x)-C(x))+B(x)(A(y)-C(y))>0
+  \]
+  uniformly for all \(x,y\) in the two intervals. Dividing by
+  \(B(x)-B(y)>0\) proves that \(C\) has smaller expected win
+  probability. Every rule therefore has average regret at least that
+  of the mixture under this prior. The mixture attains its worst-case
+  regret at both support points, giving equality in the minimax bound.
+\item A rational mixture and prior give the stated decimal enclosure.
+  For each subinterval, the Bernstein coefficients bound the range
+  because the basis is nonnegative and sums to one. Bisection covers
+  the full parameter interval. The certificate computes all coefficient,
+  prior and policy comparisons with exact rational arithmetic.
+\end{enumerate}
+
+\subsection{Reproduction}
+\begin{verbatim}
+python3 four_trials.py
+python3 four_trials.py --optimise
+\end{verbatim}
+The second command requires SciPy for the numerical search.
+The exact certificate uses the Python standard library.
+The Lean file covers the two- and three-trial results.
+
+\begin{thebibliography}{9}
+\bibitem{odds} D. Paindaveine.
+Stopping on the last success with unknown odds: asymptotic minimax
+optimality of the plug-in rule.
+\href{https://arxiv.org/abs/2604.07183}{arXiv:2604.07183}, 2026.
+\end{thebibliography}
+\end{document}

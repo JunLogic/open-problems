@@ -1,0 +1,100 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\ensuremath{\square}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\DeclareMathOperator{\Unif}{Unif}
+\title{Strict improvements to the grid-harmonic Hommel merger}
+\author{}
+\date{29 November 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+Vovk, Wang and Wang \cite[Sections~7 and~11]{hommel} prove admissibility of the
+grid-harmonic Hommel merger \(H_K^*\) for composite \(K\) and exhibit asymmetric
+dominators at \(K=2,3\). We work in their deterministic, arbitrary-dependence
+setting. A p-variable satisfies \(\PP(P\le x)\le x\) for \(0<x<1\).
+A merger is a coordinatewise nondecreasing map returning a p-variable for
+every joint law of its p-variable inputs.
+
+\begin{theorem}
+For \(K=5\) and \(K=7\), \(H_K^*\) is strictly dominated by a deterministic
+p-merger under arbitrary dependence.
+\end{theorem}
+\begin{proof}
+Write \(\ell_K=\sum_{j=1}^K 1/j\), \(h=(K\ell_K)^{-1}\),
+and \(I_j=((j-1)h,jh]\). The normalized calibrator \(g\) is \(1/j\)
+on \(I_j\), zero above \(Kh\), and \(+\infty\) at zero.
+The original rejection rule at level \(\alpha\in(0,1)\) is
+\(\sum_{i=1}^K g(p_i/\alpha)\ge1\).
+Modify the value on \(I_K\) by \((K-1)t\) for \(g_1\) and by \(-t\)
+for \(g_2,\ldots,g_K\), leaving other values as in \(g\). Choose
+\[
+ t=\begin{cases}1/180,& K=5,\\1/252,& K=7.\end{cases}
+\]
+The resulting functions \(g_i\) are nonnegative and nonincreasing:
+\(1/K-t\ge0\) and \(1/K+(K-1)t\le1/(K-1)\).
+Their integrals over \([0,1]\) sum to one, since every changed interval
+has length \(h\), and the changes sum to zero.
+
+Define the new merger by taking the infimum of the levels
+\(\alpha\in(0,1)\) with \(\sum_i g_i(p_i/\alpha)\ge1\), adjoining \(1\)
+to the set of levels. It is coordinatewise nondecreasing and measurable
+because rejection is monotone in the level and can be tested at rational
+levels above the infimum. If \(U\) is uniform on \([0,1]\), stochastic
+domination and monotonicity give
+\[
+ \E g_i(P_i/\alpha)\le \E g_i(U/\alpha)
+ =\alpha\int_0^1 g_i(u)\,du.
+\]
+The equality uses the support bound \(Kh\le1\).
+Markov's inequality bounds the rejection probability by \(\alpha\).
+Applying that bound at levels decreasing to any \(\alpha\in(0,1)\)
+also bounds the probability that the infimum is at most \(\alpha\).
+This proves validity under arbitrary dependence.
+
+Next consider inclusion of rejection sets at every level. Inputs with a
+zero coordinate reject in both rules. Let \(m\) be the number of finite
+scores from bin \(I_K\). The net change is zero if \(m=0\) or \(m=K\).
+Otherwise it is at least \(-mt\). The table gives the smallest integer
+slack \(L(\sum_i g(p_i/\alpha)-1)\) among old rejections with the given
+\(m\), where \(L=\operatorname{lcm}(1,\ldots,K)\).
+\begin{center}
+\begin{tabular}{ccccccccc}
+\toprule
+\(K\)&\(L\)& \(Lt\) &\(m=1\)&\(m=2\)&\(m=3\)&\(m=4\)&\(m=5\)&\(m=6\)\\
+\midrule
+5&60&\(1/3\)&2&4&6&3& &\\
+7&420&\(5/3\)&4&8&5&9&20&10\\
+\bottomrule
+\end{tabular}
+\end{center}
+The table is a finite integer certificate. Start with \(S_0=\{0\}\) and
+compute \(S_{r+1}=\{s+w:s\in S_r,\ w\in W\}\), with
+\(W=\{0,L,L/2,\ldots,L/(K-1)\}\). For each \(m=1,\dots,K-1\),
+take the smallest nonnegative member of \(mL/K-L+S_{K-m}\).
+The set \(W\) exhausts all old scores outside \(I_K\) in integer units,
+including the zero score above \(Kh\). Every tabulated slack is at
+least \(mLt\), proving inclusion.
+
+For strictness, take scaled inputs \(p_i/\alpha\) in the interiors of
+bins \((5,5,3,4,6)\) for \(K=5\), and \((7,2,3,8,8,8,8)\) for \(K=7\).
+Bin \(K+1\) means the interval above \(Kh\), and the first input is
+in the modified bin in each example. The old scores are respectively
+\(59/60\) and \(41/42\). The gains are \(3/180\) and \(6/252\), bringing
+the new scores to one. Choose a level \(\alpha<1\) and scaled inputs
+below \(1\). All inputs then lie in \([0,1]\). The old scores are locally
+constant in the level and below one, so the old merger is strictly
+greater than \(\alpha\). The new merger is at most \(\alpha\).
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{hommel} V. Vovk, B. Wang and R. Wang.
+Admissible ways of merging p-values under arbitrary dependence.
+\emph{Annals of Statistics}, 2022.
+\href{https://arxiv.org/abs/2007.14208}{arXiv:2007.14208}.
+\end{thebibliography}
+\end{document}

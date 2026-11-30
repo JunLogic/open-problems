@@ -1,0 +1,75 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[margin=28mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\renewcommand{\qedsymbol}{\ensuremath{\square}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\DeclareMathOperator{\Unif}{Unif}
+\title{A counterexample to convex-cost joint-mix optimality}
+\author{}
+\date{29 November 2026}
+\raggedbottom
+\begin{document}
+\maketitle
+Koike, Lin and Wang \cite[Section~6, question 4]{mix} ask whether an exchangeable joint
+mix, meaning a coupling with constant full sum, minimizes their robust
+objective for a general convex cost. Their Theorem~4 treats the quadratic case.
+For a coupling \(X=(X_1,X_2,X_3)\) with common marginal \(F\), define
+\[
+ C_{\mathrm{av}}(X)=\frac13\sum_{1\le i<j\le3}\E f(X_i+X_j),
+ \qquad
+ C_{\max}(X)=\max_{1\le i<j\le3}\E f(X_i+X_j).
+\]
+These are cases of their equation~(8), with respectively a uniformly selected
+pair and the worst choice of a pair.
+
+\begin{theorem}
+Let \(F=\Unif\{0,1,3\}\) and \(f(s)=(s-2)_+\). The minimum of each objective
+over all couplings is \(8/9\). Every joint mix has \(C_{\mathrm{av}}=1\)
+and \(C_{\max}\ge 1\), and an exchangeable joint mix attains both values \(1\).
+\end{theorem}
+\begin{proof}
+Any joint mix has full sum \(3\E X_1=4\). The only multiset with entries
+in \(\{0,1,3\}\) and sum \(4\) is \(\{0,1,3\}\). Its three pair costs are
+\(0,1,2\), so their average is \(1\). Uniformly permuting that multiset
+gives the common marginal \(F\) and makes all pair expectations equal.
+
+For a better coupling, choose one of the following multisets with probability
+\(1/3\) each, then uniformly permute it.
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+Multiset & Pair sums & Average pair cost\\
+\midrule
+\(\{1,1,1\}\) & \(2,2,2\) & \(0\)\\
+\(\{0,0,3\}\) & \(0,3,3\) & \(2/3\)\\
+\(\{0,3,3\}\) & \(3,3,6\) & \(2\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+The expected count of each support point is one. Exchangeability
+therefore gives marginal \(F\) at every coordinate and makes each pair
+expectation \(8/9\).
+
+To prove optimality, let \((a,b,c)\) count the entries \(0,1,3\) in a
+realized triple. The pointwise average cost satisfies
+\[
+ \frac{ac+2bc+4\binom{c}{2}}3 \ \ge\ \frac{-2a+10c}{9}.
+\]
+Indeed, on substituting \(b=3-a-c\), nine times the difference is
+\((2-3c)a+2c\). For \(c=0,1,2,3\), this equals
+\(2a,\ 2-a,\ 4-4a,\ 6\), respectively, and \(0\le a\le3-c\).
+Taking expectations gives \(C_{\mathrm{av}}\ge8/9\).
+Since \(C_{\max}\ge C_{\mathrm{av}}\), the same coupling attains the
+lower bound for the worst-pair objective.
+\end{proof}
+
+\begin{thebibliography}{9}
+\bibitem{mix} T. Koike, L. Lin and R. Wang.
+Joint mixability and notions of negative dependence.
+\emph{Mathematics of Operations Research}, 2024.
+\href{https://sas.uwaterloo.ca/~wang/papers/2024Koike-Lin-Wang-MOR.pdf}{Author PDF}.
+\end{thebibliography}
+\end{document}
