@@ -1,0 +1,302 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,hmargin=1in,top=0.88in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\osc}{\operatorname{osc}}
+\title{Repairing martingale residuals with exact price marginals}
+\author{F05 research notes}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+For three quoted dates and three terminal prices, the excess of an arithmetic-average
+call over its exact martingale upper value is at most one third of the sum of
+the two mean absolute conditional drifts. This estimate is uniform over grids,
+marginals and terminal spacings. For arbitrary finite horizons, backwards repair
+gives a total variation bound additive in the original residuals, with a sharp
+one-step coefficient equal to the sum of reciprocal adjacent price gaps.
+On a fixed physical interval the path-distance constants can diverge while the
+three-date price coefficient remains bounded for a fixed number of terminal prices. With unrestricted supports we obtain a square-root price modulus and a linear estimate when the number of initial prices is bounded.
+\end{abstract}
+\section{Model and binary terminal repair}
+Let $S_0,\ldots,S_T$ have prescribed finite scalar marginals on the full product of their supports. Assume at least one martingale with these marginals exists. At a prefix $i$ at date $t$ let $w_i$ be its probability, $s_i$ its last price, and $d_i=\sum_j p_{ij}(y_j-s_i)$ the signed defect of its outgoing masses. Write $D_t=\sum_i|d_i|$ and $R=\sum_{t<T}D_t$. All conditional statements use the natural price filtration. The payoff is $\Phi=(\sum_{t=0}^T S_t/(T+1)-K)_+$ and $V^*$ is its maximum martingale expectation. All prices are discounted. Zero rows may be discarded.
+\begin{theorem}\label{thm:binary}
+For three dates, assume $D_0=0$ and $S_2\in\{a,b\}$ with $a<b$. There is a unique martingale $Q$ with the same prefix law through date 1. It preserves the terminal marginal. For $P$ the input law,
+\[
+ \TV(P,Q)=D_1/(b-a),\qquad W_1(P,Q)\le D_1,\qquad
+ |\E_P\Phi-\E_Q\Phi|\le D_1/6.
+\]
+Here the path cost for $W_1$ is the sum of coordinate distances. In particular $\E_P\Phi-V^*\le D_1/6$, with sharp coefficient.
+\end{theorem}
+\begin{proof}
+Write $p_i$ for the mass of endpoint $b$ on row $i$. Feasibility implies $a\le s_i\le b$ (conditional expectation under a feasible martingale), and equality of marginal means. Set $q_i=w_i(s_i-a)/(b-a)$. This is the unique admissible high mass with zero defect, and $d_i=(b-a)(p_i-q_i)$. Hence $\sum_i(p_i-q_i)=0$, so both terminal column totals are preserved. The first transition is unchanged. Summing the moved masses gives the stated TV, and matching within each row costs $(b-a)\sum_i|p_i-q_i|$. For a prefix $(x,s)$ let $f_i(z)=((x+s+z)/3-K)_+$. Its secant slope $h_i$ between $a,b$ lies in $[0,1/3]$. The price change equals $\sum_i h_i d_i=\sum_i(h_i-1/6)d_i$, giving the inequality.
+
+For sharpness take $(a,b,K)=(0,1,1/2)$, $S_0=S_1$ uniform on $\{1/4,3/4\}$, and $S_2=0,1$ respectively. Any martingale with the first two identical marginals has $S_1=S_0$ since $\E(S_1-S_0)^2=0$; hence the repair is the only feasible law. Here $D_1=1/4$, and the two secant slopes are $0,1/3$, giving price excess $1/24$. An endpoint middle price forces the corresponding deterministic repaired kernel, even when the input row has drift. If $D_1=0$ there is nothing to move. When $a=b$, feasibility forces the previous prices to equal $a$ almost surely and both errors vanish. If all paths are on one affine piece of the payoff, exact means give zero price change.
+\end{proof}
+
+
+\section{A finite transport repair}
+
+Let $p_{ij}$ be nonnegative masses with positive row totals $w_i$, desired row means $s_i$, and fixed column totals on $G=\{y_0<\cdots<y_m\}$. Assume a table with these totals and means exists. The row labels can carry additional information. Put
+\[
+ D(p)=\sum_i\Big|\sum_j (y_j-s_i)p_{ij}\Big|,\qquad
+ L(G)=\sum_{j=1}^{m}(y_j-y_{j-1})^{-1}.
+\]
+
+\begin{lemma}[Exchange chain]\label{lem:chain}
+Whenever $D(p)>0$, there is a simple chain of rows $i_0,\ldots,i_k$, from positive to negative signed defect, with zero defects in its interior. If $l_j,h_j$ denote the least and greatest occupied prices of row $i_j$, then $h_j>l_{j+1}$, and $h_j\le l_v$ for $v\ge j+2$. For sufficiently small $e>0$ one can transfer $e$ of moment along each edge, reducing $D$ by $2e$.
+\end{lemma}
+\begin{proof}
+Draw a directed edge if the donor's high exceeds the recipient's low. From all positive rows take the reachable set $A$. If it contains no negative row, its actual total outgoing moment exceeds $\sum_{i\in A}w_i s_i$. Yet every price occupied by $A$ is at most every price occupied outside $A$. Among allocations of the same total mass to $A$ from the fixed column supplies, this has minimum moment: increasing any amount above the cut requires removing the same mass at or below it. A feasible table contradicts the strict inequality. If $A$ is all rows, use equality of total moments directly. Choose a shortest path from any positive to any negative row. Deleting a loop, starting later, ending earlier or taking a shortcut would contradict minimality, giving all stated order and sign properties.
+
+Along each edge exchange equal masses $e/(h_j-l_{j+1})$ of the high donor entry and the low recipient entry. The finitely many entries debited are positive, so a single positive $e$ can be chosen small enough for all simultaneous debits and for both end defects to retain their signs or become zero. Every intermediate row gains and loses $e$ of moment. All row and column totals are preserved.
+\end{proof}
+
+\begin{lemma}[Cost of repair]\label{lem:cost}
+There is a feasible table $q$ with $\TV(p,q)\le L(G)D(p)$. One can simultaneously move mass within rows at total absolute price cost at most $mD(p)$.
+\end{lemma}
+\begin{proof}
+The donor highs are strictly increasing because $h_j\le l_{j+2}<h_{j+1}$ wherever there is a subsequent edge. Each high is a distinct $y_v$ with $v\ge1$, and its transfer interval has length at least $y_v-y_{v-1}$. The TV cost of a chain is at most $2eL(G)$. Within-row transportation costs at most $2ek\le 2em$ by pairing each changed entry with its replacement.
+
+For completeness, finite termination of a greedy algorithm is unnecessary. In the compact transportation polytope minimise $D(q)$ over tables satisfying both cost budgets, with budgets $L(G)[D(p)-D(q)]$ and $m[D(p)-D(q)]$ relative to $p$. The initial table is admissible; the within-row bound can be imposed using nonnegative transport variables on finite triples, also compact. If the minimum is positive, Lemma~\ref{lem:chain} improves it while respecting both budgets by the triangle inequality (within-row transports compose by conditioning on the intermediate price). This is a contradiction. A singleton column support forces zero defect by feasibility.
+\end{proof}
+
+\section{All horizons and sharp path-distance constants}
+\begin{theorem}\label{thm:back}
+For arbitrary quoted scalar marginals on the full product, there is a natural-filtration martingale $Q$ with the same marginals and
+\[
+ \TV(P,Q)\le\sum_{t=0}^{T-1} L(G_{t+1}) D_t .
+\]
+Thus the price excess is at most $\osc(\Phi)\sum_t L(G_{t+1})D_t$, where $\osc$ is maximum minus minimum. Feasibility alone suffices, including on the boundary of convex order.
+\end{theorem}
+\begin{proof}
+Work from $t=T-1$ down to 0. A row is the full prefix through $t$ and a column is the next price. A feasible martingale for the quotes supplies a kernel from $s$ to the next price of mean $s$. Assign this kernel to each current row ending at $s$. Its column sums are correct since the current price marginal is correct. Apply Lemma~\ref{lem:cost}.
+
+To lift the table repair to paths, keep mass $\min(p_{ij},q_{ij})$ in its cell and redistribute surplus to deficit cells within each column. Each portion carries its original conditional suffix law given the old cell. The new prefix and old suffix meet at the same next price. This construction preserves the law through $t$ and the entire unconditional suffix law from $t+1$. Under each old cell the later transitions have zero conditional mean increment by backwards induction. Conditioning on a new history mixes such continuations, each still a martingale from the joining price: the reassignment given the old cell is independent of the future. Thus all repaired equations survive. The common part of the two path laws has mass at least $\sum\min(p_{ij},q_{ij})$, so the TV cost is at most the table cost. Repairs at later dates preserved the original law through $t+1$; hence the $D_t$ used here is the original one. Sum the costs. The expectation inequality follows by matching the common mass.
+\end{proof}
+
+For a computed augmented Markov law the original row kernels can be read at $(S_t,B_t)$, with $B_t=\sum_{j\le t}S_j$. The distance theorem compares to the full martingale set. If an augmented Markov price witness is desired, use the repaired law's transition kernel for the next price conditional on $(S_t,B_t)$ and update the sum deterministically. Induction reproduces each augmented marginal, hence the terminal payoff distribution, and the conditional mean is $S_t$. The TV estimate is for the law before this last operation.
+
+\paragraph{A checkable slack condition.}
+Let $a<b$ be the next support's endpoints. If the original table has $p_{i,b}\ge(d_i)_+/(b-a)$ and $p_{i,a}\ge(-d_i)_+/(b-a)$ on each row, simply subtract $d_i/(b-a)$ from the high and add it to the low column. The net change in each column is zero, and all row defects vanish. Thus that date's TV coefficient improves to $1/(b-a)$. The backward order allows the test on the original tables. This gives a grid-uniform certificate when these spans stay bounded below, even if there are many interior prices.
+
+\begin{proposition}[Sharpness and horizon scaling]\label{prop:sharp}
+For one transition with prescribed next support $G$, the worst TV coefficient over feasible marginals equals $L(G)$. For the sum path metric, the corresponding worst $W_1$ coefficient is $m$.
+\end{proposition}
+\begin{proof}
+Use any identical positive marginals on $G$. The diagonal is the unique martingale by the second-moment argument in Theorem~\ref{thm:binary}. On each undirected neighbouring edge $j$ place mass $e/(y_j-y_{j-1})$ in each direction, filling the remaining row mass on the diagonal; take $e>0$ small. Symmetry preserves the column totals. Interior defects cancel, with endpoint defects $\pm e$. TV to the diagonal is precisely the off-diagonal mass $2eL(G)$. Transport to $(S_0,S_0)$ costs $\E|S_1-S_0|=2em$, and every coupling with a diagonal law costs at least this by the triangle inequality. Lemma~\ref{lem:cost} gives the two matching upper bounds.
+\end{proof}
+
+If $L(G_t)\le L$ and $D_t\le\eta$, Theorem~\ref{thm:back} gives $LT\eta$ (also cap at 1). Linear accumulation can be exact. On $\{0,b\}$ start with equal probabilities, select at most one flip, with unconditional probability $p$ at each of the $T$ possible steps and probability $1-Tp$ of none, independently of the starting price. Every marginal is unchanged and $D_t=bp$ because all increments conditional on a given current price have the same sign. The diagonal martingale is unique, and TV to it is $Tp$ by the off-diagonal event and the common constant paths. The flip law is augmented Markov: whether all prices so far agree is determined by current price and running sum. If $L$ is allowed to grow as $T^k$, the coefficient of $R$ is at most of that order. A single active transition on $\{0,1/2,1/2+\delta,1\}$, followed by identities, realises $L(G)$ by Proposition~\ref{prop:sharp}. Choosing $\delta=T^{-k}$ or $2^{-T}$ for sufficiently large $T$ yields polynomial or exponential growth respectively. These examples change the geometry.
+
+\section{A mesh-independent upper price for three terminal atoms}
+Write $x=S_0$, $y=S_1$, $z=S_2$; all three marginals are given.
+\begin{theorem}\label{thm:ternary}
+If the terminal law has three support points $a<b<c$, then
+\[
+              \E_P\Phi - V^* \ \le\ (D_0+D_1)/3 .
+\]
+The bound is uniform over both earlier grids, all terminal masses and both adjacent gaps, the strike and both residuals. No positive feasibility slack is required.
+\end{theorem}
+
+\begin{lemma}[Ordered exchange losses]\label{lem:ordered}
+Suppose a first-step row at $x$ has reward $G(x,y)$, absolutely continuous and piecewise smooth in $y$. Suppose for almost every $y$
+\[
+ \partial_y G(x,y)=H(x,y)-b_0(y),
+\]
+where $H$ is nondecreasing in each variable and takes values in an interval of width $w$. For any coupling $\pi$ of the given first two marginals there is a martingale coupling $\pi'$ with
+$\E_{\pi}G-\E_{\pi'}G\le wD_0/2$.
+\end{lemma}
+\begin{proof}
+Use Lemma~\ref{lem:chain}, writing $x_j$ for the target mean of row $i_j$. The source has $x_0\le h_0$, the sink $x_k\ge l_k$, and each interior target belongs to $[l_j,h_j]$. Thus $x_i\le x_j$ if $j\ge i+2$. The successive transfer intervals $I_j=[l_{j+1},h_j]$ are ordered, since $h_j\le l_{j+2}$. The signed reward loss on edge $j$, divided by $e$, is the mean over $u\in I_j$ of $H(x_j,u)-H(x_{j+1},u)$: the common derivative term cancels.
+
+Choose one sample $u_j$ from each interval. Only descents $x_j>x_{j+1}$ give positive terms; two descents cannot be consecutive. If $j<v$ are descents, $x_j\le x_{v+1}$ and $u_j\le u_v$. The high end of each positive difference is therefore at most the low end of the next. Their sum is at most $w$. Averaging the samples gives the same bound for secants. Minimise remaining defect under the closed signed reward-loss budget $(w/2)[D(\pi)-D(\pi')]$, as in Lemma~\ref{lem:cost}. Any positive remaining defect can be improved.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ternary}]
+First fix the last transition by exchanges while preserving the prefix. On a terminal exchange interval the two call secants belong to $[0,1/3]$, hence their difference is at most $1/3$. With three columns a shortest chain has at most two edges. The cost budget argument of Lemma~\ref{lem:ordered} thus bounds the price loss by $D_1/3$. Denote the resulting terminal-martingale law by $P'$. Its first-step coupling is still $\pi$.
+
+\emph{Pricing the middle atom.}
+Put $v=x+y$, $f_j(v)=((v+j)/3-K)_+$ for $j\in\{a,b,c\}$, and $p=(b-a)/(c-a)$. A terminal row of mean $y\in[a,c]$ is parametrised by its conditional mass $s$ at $b$. Its admissible interval and loss per unit middle mass relative to the outer chord are
+\[
+ 0\le s\le u(y)=\min\{(y-a)/(b-a),(c-y)/(c-b)\},
+ \qquad g(v)=(1-p)f_a(v)+pf_c(v)-f_b(v).
+\]
+Indeed its endpoint masses are $(c-y)/(c-a)-(1-p)s$ and $(y-a)/(c-a)-ps$. The function $g$ is a nonnegative tent, zero outside $[3K-c,3K-a]$, of height $\Gamma=(b-a)(c-b)/(3(c-a))$ at $3K-b$. The remaining quote is exactly $\E s=M:=\mu_2(\{b\})$, since total mass and the mean fix the two endpoint quotes.
+
+Consider the optimal value $F(M)$ with an exact first transition and prescribed middle mass. Its domain is $[0,\E_{\mu_1}u]$, independently of the first coupling. It is concave by mixing, and for $M_1<M_2$,
+\[
+ -\Gamma(M_2-M_1)\le F(M_2)-F(M_1)\le0 .
+\]
+To see this, raise $s$ towards $u$ or lower it towards zero by a common interpolation factor on the rows of an optimiser, keeping the prefix law. The loss per added unit lies in $[0,\Gamma]$. Optima exist by finite-dimensional compactness. Thus at the quoted $M$ there is a supporting slope $-\lambda$, $0\le\lambda\le\Gamma$: use any slope between the right and left one-sided slopes, also at endpoints using the available side. A singleton domain allows $\lambda=0$. Adding reward $\lambda$ at $b$ and maximising freely over terminal rows gives
+\[
+ G(x,y)=\frac{c-y}{c-a}f_a(v)+\frac{y-a}{c-a}f_c(v)
+                +u(y)(\lambda-g(v))_+ .
+\]
+The support inequality and attainment at $M$ give
+$V^*=\max_{\pi'\ {\rm mart.}}\E_{\pi'}G-\lambda M$.
+Also $\E_{P'}\Phi\le\E_{\pi}G-\lambda M$ by rowwise maximisation.
+
+\emph{The derivative of the selected chord.}
+For fixed $v$, interpolate the three heights $f_a(v), f_b(v)+\lambda, f_c(v)$ by their upper concave hull. Its value at $y$ is $G(x,y)$. The outer chord is selected when $g(v)\ge\lambda$; otherwise use the left or right adjacent chord according to $y$. For a selected pair $j<k$, set $d_b=\lambda$, $d_a=d_c=0$, and $t=(y-j)/(k-j)$. The derivative in $y$ at fixed $x$, apart from the finitely many knots, is
+\[
+ H_0(v,y)=\frac{f_k(v)+d_k-f_j(v)-d_j}{k-j}
+                  +(1-t)f'_j(v)+t f'_k(v).
+\]
+On each chord region this is nondecreasing in $v$ and in $y$: the ordered call slopes satisfy $f'_j\le f'_k$ and both increase in $v$. At a switch in $v$ the competing chords are collinear, so their spatial slopes agree. The derivative in $v$ can only jump up: for fixed $y$ the hull value is the maximum of the competing convex combinations, each convex in $v$. At fixed $v$, crossing $y=b$ changes the weighted $v$ derivative continuously. The drop of the spatial slope is
+\[
+ (\lambda-g(v))_+\big((b-a)^{-1}+(c-b)^{-1}\big).
+\]
+Consequently $\widetilde H(v,y)=H_0(v,y)+J\mathbf1_{y>b}$ is nondecreasing in both arguments, with $J=\lambda((b-a)^{-1}+(c-b)^{-1})$. One-sided limits give a monotone version at knots; they do not affect any secant integral. Its minimum and maximum are read at $v\to-\infty,y\downarrow a$ and $v\to+\infty,y\uparrow c$. They are $\lambda/(b-a)$ and $2/3-\lambda/(c-b)+J=2/3+\lambda/(b-a)$. These formulas include $\lambda=0$; ties then give the same affine pieces in the two tails. Hence $H(x,y)=\widetilde H(x+y,y)$ meets Lemma~\ref{lem:ordered} with $w=2/3$. The first-step cost is at most $D_0/3$. Combining the two costs proves the assertion.
+\end{proof}
+
+\section{More terminal prices and repeated initial marginals}
+
+\begin{theorem}\label{thm:many}
+At three dates with $m+1\ge2$ terminal prices, regardless of spacings,
+\[
+       \E_P\Phi-V^*\le D_0/3 + mD_1/6 .
+\]
+\end{theorem}
+\begin{proof}
+The last-step exchange proof already gives $mD_1/6$. We prove the first-step coefficient for all terminal grids. Assign a static bonus $d_j$ to terminal price $z_j$. For fixed $v=x+y$ write $C(v,y)$ for the upper concave hull, evaluated at $y$, of the points $(z_j,d_j+f_{z_j}(v))$, and $B(y)$ for the hull of the $d_j$ alone. These hulls give the maximum conditional reward at prescribed mean $y$: an optimal probability vector with fixed mean can be taken on at most two atoms, since any vector positive on three admits a nonzero two-sided perturbation preserving mass and mean.
+
+A bonus vector can be chosen so that the optimum with terminal quotes equals the free-quote martingale optimum with bonus minus $\sum d_j\mu_2(z_j)$. Here are details covering boundary quotes. Project the compact polytope of full martingale laws with just the first two quotes to (terminal probability vector, reward). Its upper boundary is a concave polyhedral function on the attainable terminal vectors. It admits an affine majorant touching at the specified vector. Indeed in the affine hull of the domain, the hypograph is a polyhedron (the projected polytope plus the downward ray); in a finite half-space representation the inequalities bounding reward from above express that boundary as a minimum of affine functions, also on its relative boundary. Take minus the slope of a touching affine function, extended to the ambient space, as $d$. Thus it suffices to apply Lemma~\ref{lem:ordered} to $C(x+y,y)$.
+
+The corrected derivative
+\[
+ H(v,y)=C_v(v,y)+C_y(v,y)-B'(y)
+\]
+is coordinatewise nondecreasing and takes values in $[0,2/3]$, using one-sided versions at knots. We verify this assertion. Split the $v$ axis at the call kinks and at changes of hull vertices. There are finitely many changes: on each affine piece in $v$ every triple collinearity test is affine, including possible persistent ties. Likewise split the $y$ axis at the grid points. On each open rectangle the selected chord is fixed, with derivative as in the preceding theorem. At fixed $y$ off its knots, the spatial slope is continuous in $v$ across a chord switch: both supporting chords at the switch agree on the grid interval containing $y$, since both attain the concave hull at an interior point of each chord. The $v$ derivative can only jump up by convexity in $v$, because $C$ maximises convex functions of $v$ over mixtures with mean $y$.
+
+At fixed generic $v$, $C_v$ is continuous and nondecreasing in $y$, being the interpolation of the ordered call slopes at the selected vertices. It remains to check that any downward jump of $C_y$ is at most the downward jump of $B'$. A strict upper vertex $z_j$ of the shifted data must touch $B$ in the original data: convexity of $f_z(v)$ in $z$ preserves domination by any original chord through or above the point. At an interior contact, choose original contact prices on the left and right giving the two one-sided slopes of $B$ there (including the case of a collinear contact). The left derivative of $C$ at $z_j$ is at most the shifted secant from that left contact; the right derivative is at least the shifted secant to the right contact. This follows by concavity and majorisation at the two other contacts. The left-minus-right secant difference of $f_z(v)$ is nonpositive by convexity in $z$. Subtraction of $B'$ therefore compensates the entire drop. At other knots $C_y$ has no drop. These comparisons extend from the open rectangles by upper-right limits or at the upper endpoint by interior limits. For $v$ sufficiently negative $C=B$, giving $H=0$; for $v$ sufficiently positive $C=B+(v+y)/3-K$, giving $H=2/3$. This proves the assertion. Composing with $v=x+y$ preserves monotonicity; the subtracted derivative depends only on the common integration variable in a swap. Lemma~\ref{lem:ordered} finishes the proof.
+\end{proof}
+
+\begin{proposition}[Equal preterminal quotes]\label{prop:flat}
+At any horizon $T\ge1$, if $\mu_0=\cdots=\mu_{T-1}$, the terminal grid is arbitrary and
+\[
+ \E_P\Phi-V^*\le \frac{1}{2T(T+1)}\sum_{u=0}^{T-1}(u+1)D_u .
+\]
+At three dates with deterministic $S_0$ (without equality of preterminal quotes), $\E_P\Phi-V^*\le D_1/6$ for arbitrary terminal support.
+\end{proposition}
+\begin{proof}
+Equal consecutive marginals force identical consecutive coordinates in every feasible martingale. Thus $V^*$ equals the one-step upper value of $g(s,z)=((Ts+z)/(T+1)-K)_+$. Every martingale coupling for this problem lifts by repeating $s$. Convexity bounds $\Phi$ by the average of $g(S_t,S_T)$ over $t<T$. The defect of each pair $(S_t,S_T)$ is at most $\sum_{u=t}^{T-1}D_u$ by conditioning the telescoping increments and applying Jensen. The derivative $\partial_z g$ is nondecreasing in both arguments with range $[0,1/(T+1)]$. Apply Lemma~\ref{lem:ordered} separately to each pair and sum. For deterministic $S_0$, the same argument applies directly to $((S_0+y+z)/3-K)_+$ as a function of $(y,z)$, with range of slopes $1/3$. The first drift is zero by exact means.
+\end{proof}
+
+\section{Exact obstructions and numerical tests}
+
+\paragraph{Three terminal prices with both drifts positive.}
+Let even $n\ge4$, $h=1/n$, and $X$ uniform on $\{0,h,\ldots,1\}$. Draw a symmetric sign and move to $Y=X\pm h$, replacing an outside step by staying at the endpoint. Then $Y$ is also uniform. At $Y=y$ start from terminal probabilities on $0,1/2,1$ given by $p_b=\min(y,1-y)$, $p_c=y-p_b/2$ and $p_a=1-p_b-p_c$. Only when $y=1/2$, add $+h$ to the high probability and subtract it from the low for an incoming up-step; reverse these changes for a down-step. All masses stay nonnegative, including $n=4$. The changes cancel conditionally on $Y$, so $\E[Z\mid Y]=Y$, although $\E[Z\mid X,Y]$ has errors in both affected rows. Each of the two incoming rows has mass $1/(2(n+1))$. Consequently $D_0=D_1=h/(n+1)$: the first residuals occur only at the endpoints. Every feasible law has $X=Y$. The coupling to $(Y,Y,Z)$ attains the lower bounds $P(X\ne Y)$ in TV and $\E|X-Y|$ in sum-metric $W_1$. The lower bounds follow from the off-diagonal event and $|X-Y|\le|X-s|+|Y-s|$ for every repeated price $s$. As $P(X\ne Y)=n/(n+1)$, the two exact distance-to-$R$ ratios are $n^2/2$ and $n/2$. The physical interval and terminal grid are fixed; the quotes discretise the stated uniform and terminal-kernel rule. This example also tests the necessity of full-history conditioning.
+
+\paragraph{A four-date counterexample to a proposed sharp constant.}
+The companion note supplied with this investigation reports $1/8$ for one simple-random-walk instance and conjectures it is the universal constant at $T=3$. With its allowed random initial laws, take $S_0=S_1=X$, $S_2=S_3=Z$, $K=1/2$, $X$ uniform on $\{e,1-e\}$ for $0<e<1/2$, and $Z$ uniform on $\{0,1\}$. Every feasible martingale repeats both coordinates, then has the unique middle kernel $Q(Z=1\mid X)=X$. In the computed law take $Z=\mathbf1_{X>1/2}$, so $R=e$. The payoff is $((X+Z)/2-1/2)_+$ and the endpoint secant at $X=x$ equals $x/2$. Its price excess is $e(1-2e)/4$. The ratio at $e=1/8$ is $3/16$, and the limiting ratio is $1/4$. Translation of all prices and the strike by the same constant permits strictly positive prices. The fixed random-walk calculation and the question with deterministic initial price are unaffected by this example.
+
+\paragraph{How small can the three-terminal constant be?}
+In the binary sharpness example give the middle terminal price $1/2$ conditional probability $1/4$ in each input row, with the rest at the nearer endpoint. The terminal quotes become $(3/8,1/4,3/8)$. A feasible repair keeps that middle probability and assigns high probabilities $1/8,5/8$ in the two rows. Since each row's payoff is affine on the whole terminal interval (slopes $0$ and $1/3$), every feasible law has the same price. The two input drifts are $-1/8,1/8$, and the ratio is $1/6$. Thus the universal three-terminal coefficient lies in $[1/6,1/3]$.
+
+\paragraph{Worst-case LPs.}
+Take $x,y\in\{0,1/n,\ldots,1\}$ and terminal prices $0,1/2,1$. The first law is uniform. For the equal family the middle law is the same. For the spread family retain half the mass at its starting point and send the other half to the endpoints with conditional mean $x$. Derive the terminal quotes using the unperturbed kernel above. These explicit martingale kernels certify feasibility for every $n$. Let $A$ be the three marginal blocks, $B$ the two signed drift blocks, $f$ the path reward, and $b$ the concatenated quotes. Compute $V^*$ with $Ap=b$, $Bp=0$, $p\ge0$. For the largest positive excess per unit residual solve
+\[
+ \max_{p,u,\theta\ge0}\ f^\top p-\theta V^*,\quad
+ Ap=\theta b,\quad -u\le Bp\le u,\quad \mathbf1^\top u\le1 .
+\]
+Every positive-excess input can be scaled by $1/R$; conversely an optimum of positive value has $\theta>0$ and saturates the defect budget by homogeneity. The first drift rows are indexed by $x$, the second by $(x,y)$, which is equivalent to $(y,x+y)$ at this horizon. Both steps may have residuals. For positive optima the script checks marginal sums and recomputes the ratio directly from the unscaled joint tensor.
+
+\begin{center}
+\begin{tabular}{rccc}
+\toprule
+ &\multicolumn{2}{c}{Maximum over $K=1/3,1/2,2/3$}&\\
+$n$& Equal & Spread & Distance example: TV/$R$\\
+\midrule
+2 &0&0&---\\
+4 &0.083333&0.083333&8\\
+8 &0.125000&0.125000&32\\
+16&0.145833&0.145833&128\\
+\bottomrule
+\end{tabular}
+\end{center}
+The price columns are rounded displays of exact optima for the specified quotes: the four row maxima are $0,1/12,1/8,7/48$. For every strike and resolution the solver proposes primal and dual data. The script reconstructs fractions, verifies the exact-price primal and dual, and checks a static and dynamic superhedge of that exact cost with dynamic positions bounded by the proposed ratio. The scaled primal attains that ratio (the zero vector suffices at zero). All inequalities and cost equalities in these certificates are checked in rational arithmetic. At $n=4$, $K=1/2$ in the spread family, the returned price extremiser uses first-step drift only; at $K=1/3$ it uses last-step drift only. This prompted the separate first-step secant estimate. The distance column comes from the exact both-drift construction.
+
+\section{Verification, context and open questions}
+The companion note identifies the best finite-grid price coefficient with the least norm of an optimal dynamic hedge. Its basic certificate follows directly: if static claims and predictable gains superreplicate $\Phi$ on every path, taking expectations gives $\E_P\Phi\le \mathrm{cost}+\sum_t\E_P[h_t r_t]$. Exact means allow subtracting a datewise constant from each $h_t$ in this expectation. The homogeneous LP computes the best nonnegative coefficient directly. The note already describes suffix rewiring and the equally spaced obstruction. Its supplied artifact is LaTeX; its named Lean files and compiler records for the four-date binomial example were not supplied. We independently certify its $V^*=3/8$ and sharp ratio $1/8$ by rational LP witnesses. The initial zero contributes no drift and scales the three-price, strike-zero payoff by $3/4$.
+
+Engstr\"om, K\"allblad and Karlsson introduce the structured calculation and discuss the numerical residual problem in \S6 \cite{ekk}. Their solver has a regularised objective; the estimates here concern the actual computed law with exact quoted marginals and the unregularised upper value. Guo and Ob\l{}\'oj analyse relaxed MOT and, in their Theorem 2.5, a one-step discretisation rate under additional smoothness \cite{go}. Wiesel's exchange tuples and reflecting-walk obstruction are close predecessors of Lemma~\ref{lem:chain} and Proposition~\ref{prop:sharp} \cite{wiesel}. Jourdain and Margheriti construct one-dimensional martingale rearrangements under barycentre dispersion \cite{jm}. Stebegg studies optimal martingale models for Asian prices with specified marginals \cite{stebegg}. These works use different metrics or address the exact optimisation problem. The sharp nonuniform reciprocal-gap coefficient and the price estimate obtained by correcting the chord derivative are candidate contributions. This comparison does not establish publication priority.
+
+The Lean file proves the finite binary repair algebra and sharp upper estimate in Theorem~\ref{thm:binary}, and the ordered-chain inequality used in Lemma~\ref{lem:ordered}. For the latter, the hypotheses are the two-coordinate monotonicity, range bound, and ordering of non-neighbouring rows; the conclusion bounds the signed sum for an arbitrary finite chain. It also checks the four-date payoff and residual identities over the reals in the repeated-coordinate model. The chord calculus, existence of a repair chain, compactness argument, probability interpretations and horizon results are proved on paper. The exact script checks the binary and four-date witnesses, the three-date distance construction and the fixed-prefix obstruction. The LP search checks rational certificates on the four reported grids.
+
+The sharp ternary coefficient is open even at three dates. With unrestricted terminal cardinality, the smallest open test in this analysis is whether $D_0=0$ implies $\E_P\Phi-V^*\le C D_1$ with $C$ independent of all grids, allowing the optimal comparator to change the first coupling. Our fixed-prefix counterexample below rules out a natural shortcut. General grid-uniform price bounds at longer horizons remain open.
+
+\paragraph{Why the first coupling may need to change.}
+Fix $K=1/2$, $n\ge2$, $h=1/(4n)$, $y_j=3/8+jh$, $x_j=3/2-2y_j$ for $0\le j\le n$. Let $X$ be uniform on the $x_j$. At $X=x_j$ put conditional mass $t=1/4$ on $Y=y_j$ and spread the remainder on $0,1$ to make the conditional mean $x_j$. The mass assigned to 1 is $x_j-ty_j\in[0,1-t]$, using $1/4\le x_j\le3/4$ and $3/8\le y_j\le5/8$. At $Y=0,1$ set $Z=Y$. On the $y_j$ rows take the symmetric one-step walk of the distance example with boundary overshoots replaced by stays. Then $Y$ and $Z$ have identical marginals; conditional on taking the $y_j$ branch the walk starts uniformly over these $n+1$ prices. The input has $D_0=0$ and $D_1=th/(n+1)$. Every feasible comparator must have $Z=Y$. If it also keeps the first coupling, its payoff on each $y_j$ row is zero since $x_j+2y_j=3K$. The computed law earns $h/3$ for every up-step, and elsewhere the payoffs agree. Its excess over that comparator is $tnh/[6(n+1)]$, a ratio $n/6$. Thus growing terminal cardinality can force linear growth for fixed-prefix price repair.
+
+For this same family the unrestricted upper price admits a uniform estimate. In fact whenever $Y$ and $Z$ have equal marginals, convexity gives
+$\Phi\le [g(X,Y)+g(X,Z)]/2$ with $g(x,s)=((x+2s)/3-K)_+$. The robust value equals the one-step martingale upper value for $g$ because every feasible law repeats its last price, and every feasible first coupling lifts. The pair defects are at most $D_0$ and $D_0+D_1$. Lemma~\ref{lem:ordered} with slope range $2/3$ therefore bounds the true excess by $D_0/3+D_1/6$. A diverging ratio for fixed-prefix repair can coexist with a bounded ratio for the very same price problem.
+
+\section{Unrestricted grids: a modulus and two linear regimes}
+
+Set $D=D_1$, $L=\max G_2-\min G_2$, $k=|G_0|$, and
+$W=W_1(\mu_1,\mu_2)$ on the price line. No separation or interior assumption is imposed.
+\begin{theorem}\label{thm:modulus}
+At three dates, for any number of atoms at every date,
+\[
+ \E_P\Phi-V^*\le \frac{D_0}{3}
+ +\min\left\{\frac{D+\sqrt{LD}}6,\
+                \frac{(2k+1)D}{6},\
+                \frac{D}{6}+\frac W3\right\}.
+\]
+In particular any fixed initial support size gives a linear price estimate on arbitrarily fine middle and terminal grids. The square-root exponent is sharp for last-step repairs which keep the prefix law fixed.
+\end{theorem}
+
+\begin{proof}
+At the last step, apply the exchange chain of Lemma~\ref{lem:chain}. An edge transfers $e$ units of moment across an interval. Divide its reward loss by $e$ to obtain a difference of secant slopes. Use one uniform sample $u_j$ in each interval to represent those slopes in expectation. The intervals are ordered, hence $u_0\le\cdots\le u_{r-1}$ on a chain of $r$ edges. Write $H_i$ for the derivative of the current row reward. The sampled signed sum is
+\[
+ H_0(u_0)-H_r(u_{r-1})
+ +\sum_{i=1}^{r-1}\big[H_i(u_i)-H_i(u_{i-1})\big].
+\]
+If all derivatives lie in an interval of width $w$ and increase at most $A$ times the sample displacement, this is at most $w+AL$. Thus a feasible last-step repair loses at most $(w+AL)D/2$, by minimising remaining defect under this closed loss budget as in Lemma~\ref{lem:cost}.
+
+For the first estimate smooth each row call by adding a uniform price shock on $[-s,s]$ to the last coordinate inside the payoff, without changing the law. Writing $v=x+y+z-3K$, the smoothed payoff exceeds $v_+/3$ by $(s-|v|)_+^2/(12s)$, as follows by integrating the positive part. Its derivative in $z$ ranges from 0 to $1/3$ and is Lipschitz with constant $1/(6s)$. Only one smoothing error is paid when comparing rewards, since smoothing is everywhere a majorant. The loss for repairing the original call is therefore at most
+\[
+ D/6+LD/(12s)+s/12 .
+\]
+Take $s=\sqrt{LD}$ if $LD>0$. If $D=0$ the transition is already exact; a singleton terminal support also forces $D=0$ by feasibility. After this repair use the first-step estimate of Theorem~\ref{thm:many} for the original payoff: the repaired law has exact terminal transition and its original $D_0$.
+
+For the second estimate use the unsmoothed slopes
+$H_i(u)=\mathbf1_{x_i+y_i+u>3K}/3$. The endpoint term is at most $1/3$. Each positive interior increment crosses the level $3K-x_i$ between $y_i+u_{i-1}$ and $y_i+u_i$. Fix a value of $x_i$ and a parity of $i$. For two such interior rows $i<j$ one has $y_i\le y_j$, since $j\ge i+2$, their occupied price ranges are ordered and their defects vanish. Also $u_i\le u_{j-1}$. The level can be crossed at most once in this subsequence, including when two ranges touch, by the strict inequality in the indicator. There are at most $2k$ subsequences. This yields the second loss bound by the same budget argument and first-step repair.
+
+For the third estimate allow a different first coupling. Write $g(x,s)=((x+2s)/3-K)_+$ and let $U$ be its one-step martingale upper value with quotes $\mu_0,\mu_1$. Gluing any feasible kernel from $Y$ to $Z$ onto a maximiser and applying conditional Jensen gives $V^*\ge U$. Convexity also gives $2\Phi\le g(X,Y)+g(X,Z)$. Lemma~\ref{lem:ordered} bounds $\E g(X,Y)$ by $U+D_0/3$. Couple $Z$ to a new $Y'$ of law $\mu_1$ at expected distance $W$, by sampling conditionally on $Z$. The one-step defect of $(X,Y')$ is at most $D_0+D+W$ by the tower property and triangle inequality. Also
+\[
+ \E[g(X,Z)-g(X,Y')]\le W/3.
+\]
+Indeed every secant in the second argument lies in $[0,2/3]$, and subtracting $1/3$ from it leaves its expected product with $Z-Y'$ unchanged because the two means agree. Applying Lemma~\ref{lem:ordered} to $(X,Y')$ and averaging proves the claim.
+
+Finally the descending-prefix example in the preceding section has $D=1/[16n(n+1)]$ and fixed-prefix excess $nD/6$. Its ratio to $\sqrt D$ tends to $1/24$ on a fixed physical interval. This lower bound concerns the specified repair class. Its unrestricted upper price satisfies the third estimate with $W=0$.
+\end{proof}
+
+\paragraph{A check against the unrestricted comparator.}
+In the descending-prefix family, replace the terminal quote by the mixture of the middle law with weight $1-p$ and a fair endpoint law with weight $p$. Feasibility follows by mixing the identity kernel with the mean-preserving endpoint kernel at each middle price. Recompute the exact robust upper price, then maximise positive excess divided by $D$ over all inputs with $D_0=0$. Both optimisations allow every first coupling satisfying the given constraints. For $n=2,4,8$ and $p=0$ the certified ratios are all zero. At $p=1/n^2$ they are $1/12,1/12,1/16$, and at $p=1/4$ they are $1/12,5/48,7/96$. The script \texttt{prefix\_probe.py} verifies primal and dual witnesses in fractions. These tests give no divergence for the true price. A mesh-independent linear estimate is still open when $k$ grows and $W/D$ is unbounded.
+
+\paragraph{A grid-independent path-distance consequence at every finite horizon.}
+There is also an ordinary path-$W_1$ estimate which requires only the marginal diameters. For a single labelled repair table as in Lemma~\ref{lem:cost}, the minimum within-row transportation cost is at most
+\[
+       D+\sqrt{2LD},
+\]
+where $D$ is the table defect and $L$ the next-price diameter. To see this, let each row have a possibly different 1-Lipschitz reward on the next grid. Extend it by linear interpolation and constant endpoint extensions, and average over a uniform shift on $[-s,s]$. The uniform approximation error is at most $s/2$. The derivative is the difference of the two endpoint values divided by $2s$, hence lies in $[-1,1]$ and is $1/s$-Lipschitz. The signed chain bound gives loss at most $s+D+LD/(2s)$, minimised at $s=\sqrt{LD/2}$. Zero defect is immediate. To obtain one repair for all rewards, fix each reward's value to zero at the first grid point. These rewards and the feasible tables form two compact polytopes, and the loss is bilinear. Finite LP minimax interchanges maximum reward and minimum repair. For a given repair the maximum is the within-row transportation cost: across each adjacent gap choose a slope of magnitude one and sign giving the absolute cumulative mass imbalance, and match mass from left to right to realise exactly that cost.
+
+Put $b_0=0$ and, recursively, $a_t=D_t+b_t$ and $b_{t+1}=\min\{L_{t+1},a_t+\sqrt{2L_{t+1}a_t}\}$ with $L_j=\operatorname{diam}G_j$. There exists a feasible law at ordinary path-$W_1$ distance at most $\sum_{t=1}^T b_t$ from $P$. Construct a joint law forward with original prices $S$ and repaired prices $S'$, initially identical. On the joint prefix draw the original next price from its original history kernel. The row target is $S'_t$, and its total defect is at most $D_t+\E|S_t-S'_t|$. A feasible row table exists by using any quoted martingale transition from $S'_t$, whose marginal is correct by induction. Apply the within-row transport estimate, then sample the repaired next price via that transport conditional on the joint prefix and original next price. The original law is preserved, the new coordinate has the correct marginal and conditional mean $S'_t$, and the expected coordinate discrepancy is at most $b_{t+1}$. Induction and the sum path metric give the assertion. This modulus vanishes with $R$ for fixed $T$ and bounded diameters. Its iteration need not give the optimal exponent. The Lean theorem \texttt{smooth\_chain\_loss} checks the signed-sum bound; smoothing, minimax and the coupled construction are paper arguments.
+
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{1pt}
+\bibitem{ekk} L. Engstr\"om, S. K\"allblad and J. Karlsson, Computation of robust option prices via structured multimarginal martingale optimal transport, SIAM J. Financial Math. (2025). \href{https://doi.org/10.1137/24M1670573}{doi:10.1137/24M1670573}.
+\bibitem{go} G. Guo and J. Ob\l{}\'oj, Computational methods for martingale optimal transport problems, Ann. Appl. Probab. 29 (2019), 3311--3347. \href{https://arxiv.org/abs/1710.07911}{arXiv:1710.07911}.
+\bibitem{wiesel} J. Wiesel, Continuity of the martingale optimal transport problem on the real line, Ann. Appl. Probab. 33 (2023). \href{https://arxiv.org/abs/1905.04574}{arXiv:1905.04574}, esp. Example 2.10 and \S5 in the preprint.
+\bibitem{jm} B. Jourdain and W. Margheriti, One dimensional martingale rearrangement couplings, ESAIM Probab. Stat. 26 (2022), 495--527. \href{https://doi.org/10.1051/ps/2022012}{doi:10.1051/ps/2022012}.
+\bibitem{stebegg} F. Stebegg, Model-independent pricing of Asian options via optimal martingale transport (2014). \href{https://arxiv.org/abs/1412.1429}{arXiv:1412.1429}.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,5 @@
+Proof.lean
+'F05.smooth_chain_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'F05.four_date_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'F05.ordered_chain_loss' depends on axioms: [propext, Classical.choice, Quot.sound]
+'F05.binary_repair' depends on axioms: [propext, Classical.choice, Quot.sound]

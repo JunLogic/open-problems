@@ -9,6 +9,16 @@ probability and statistics.
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
 
+## Start a research chat
+
+Open this local project and ask “Solve S10 and produce Lean and PDF outputs.”
+Use a problem code with a registered statement, or supply a new code and
+its statement or source. The [research workflow](AGENTS.md) covers problem
+lookup, exploration, proof checking and delivery. Each problem folder holds
+its statement and research log. Run `python3 verify.py CODE` to rebuild its
+Lean transcript and PDF. On a different machine, set `MATHLIB_DIR` to the
+prepared mathlib checkout described below and install latexmk and pdfLaTeX.
+
 ## Reproduce the checks
 
 From the repository root, run the exact checks with Python 3.

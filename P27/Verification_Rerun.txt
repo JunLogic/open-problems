@@ -1,3 +1,4 @@
+JointMix.lean
 'JointMix.optimality_and_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
 'JointMix.average_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'JointMix.witness_marginals' depends on axioms: [propext, Classical.choice, Quot.sound]
