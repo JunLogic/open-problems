@@ -11,6 +11,7 @@ probability and statistics.
 | **P27** · Joint mixability and convex worst-pair costs | [PDF](P27/Proof.pdf) · [LaTeX](P27/Proof.tex) | [Lean](P27/JointMix.lean) · [Exact check](P27/reproduce.py) · [Lean output](P27/Verification_Rerun.txt) |
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
+| **W01** · Poisson approximation under matched lognormal and Weibull fading | [PDF](W01/Proof.pdf) · [Statement](W01/Problem.md) | [Lean](W01/Proof.lean) · [Research log](W01/Research_Log.md) |
 
 ## Start a research chat
 
@@ -70,6 +71,8 @@ To build a PDF from its LaTeX source, run
 - **S10** checks the two- and three-trial minimax results in Lean. The
   four-trial theorem uses a mathematical argument and an exact Python
   certificate for the finite enumeration and full-interval inequalities.
+
+- **W01** checks the countable void product and its remainder, the exact-calibration squeeze, and the implication from the two rate bounds to a vanishing ratio. The point-process coupling, lattice geometry, and fading-specific asymptotics are proved in the write-up.
 
 Arjun ([JunLogic](https://github.com/JunLogic)) initiated and directed the
 research and worked through the original arguments. OpenAI's Codex

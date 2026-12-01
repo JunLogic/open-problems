@@ -1,0 +1,5 @@
+Proof.lean
+'WirelessFading.void_product' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WirelessFading.exp_void_remainder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WirelessFading.exact_calibration_limit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'WirelessFading.calibrated_error_ratio' depends on axioms: [propext, Classical.choice, Quot.sound]

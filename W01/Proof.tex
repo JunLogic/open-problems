@@ -1,0 +1,300 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Poisson approximation rates for lognormal and Weibull fading}}
+\newtheorem{theorem}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\TV}{d_{\mathrm{TV}}}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\Q}{\mathcal Q}
+\allowdisplaybreaks[1]
+\title{Poisson approximation rates for lognormal and Weibull fading}
+\author{}
+\date{2 December 2026}
+\begin{document}
+\maketitle
+\vspace{-2.1em}
+\begin{abstract}
+For a fixed square lattice and a fixed detection threshold, match
+lognormal and Weibull gains by the standard deviation of log gain and
+calibrate the expected count exactly. Relative to Poisson processes
+with their respective exact intensity measures, the total-variation
+error decays on a Gaussian scale for lognormal fading and on an
+exponential scale for Weibull fading.
+\end{abstract}
+
+\section{Reduction to detection probabilities}
+
+Suppose each of countably many independent transmitters contributes
+at most one point to a window. Let \(N\) be the observed process,
+\(p_x\) the probability of a contribution from \(x\),
+\(\lambda=\sum_x p_x\in(0,\infty)\), \(q=\sum_x p_x^2\), and
+\(m=\sup_x p_x\). Let \(P\) be the Poisson process of intensity
+\(\E N\). We use \(\TV(\mu,\nu)=\sup_A|\mu(A)-\nu(A)|\) over
+measurable events in the space of finite counting measures.
+Then
+\begin{equation}
+ \Prob(P=0)-\Prob(N=0)\ \le\ \TV(\Law(N),\Law(P))\ \le\ q.
+ \label{eq:tv}
+\end{equation}
+As \(m\to0\) with \(\lambda\) fixed, the lower bound in
+\eqref{eq:tv} is \(e^{-\lambda}q(1+O_\lambda(m))/2\).
+
+For the upper bound, couple each transmitter's Bernoulli count with an
+Poisson count of mean \(p_x\), using a maximal coupling
+within each pair. The only strictly positive Bernoulli-minus-Poisson
+mass difference is at count one when \(p_x>0\). The probability of a
+mismatch in that pair is therefore \(p_x(1-e^{-p_x})\le p_x^2\).
+Use the conditional law of the observed point as the mark law for each
+source. Give the Poisson count independent marks of that law, sharing
+the first mark with the Bernoulli point when both counts are one. Take
+the pairs independently. The Poisson marked components superpose to
+\(P\) with intensity \(\E N\). In the countable case, the expected
+total count is \(\lambda\) on each side, so the superpositions are
+finite almost surely. For any finite collection of disjoint measurable
+sets, the component joint probability generating functions multiply
+and converge to those of independent Poisson counts with the summed
+intensities. The countable union bound gives \eqref{eq:tv}.
+
+For the lower bound, independence on initial finite sets and continuity
+of probability from above give \(\Prob(N=0)=\prod_x(1-p_x)\).
+When \(m<1\), put \(D=\sum_x[-\log(1-p_x)-p_x]\). The logarithm series
+gives
+\[
+ 0\le D-q/2\le \sum_x\frac{p_x^3}{3(1-p_x)}
+                \le \frac{m q}{3(1-m)}.
+\]
+Thus the summed logarithms converge to \(-\lambda-D\) and the product
+is positive. Its difference from the Poisson void probability is
+\(e^{-\lambda}(1-e^{-D})\). If some \(p_x=1\), the product is zero.
+Since \(q\le\lambda m\) and \(0\le D-(1-e^{-D})\le D^2/2\), the
+claimed expansion follows. In particular \(q\) controls the order of
+the actual process distance.
+
+\section{The calibrated comparison}
+
+Fix \(\beta>2\), \(\delta=2/\beta\), and any target count
+\(\lambda>0\). Place the receiver at the origin and the transmitters
+at \(\mathcal X=(\mathbb Z+1/2)^2\). A transmitter with gain \(S_x\)
+has inverse received power \(|x|^\beta/S_x\). Use the same window
+\(W=(0,1]\) throughout, so a transmitter is detected when its received
+power is at least one.
+
+Let \(\sigma>0\), \(b=\sqrt{6}\,\sigma/\pi\), and \(n=\delta b\).
+Write \(Z\) for a standard normal and \(T\) for a unit-rate
+exponential. Define normalized gains
+\[
+ U_{\rm W}=\frac{T^b}{\Gamma(1+n)^{1/\delta}},
+ \qquad U_{\rm L}=\exp(\sigma Z-\delta\sigma^2/2).
+\]
+Independently over transmitters, use \(S_x=c_F(\sigma) U_{F,x}\)
+for family \(F\in\{\mathrm{W},\mathrm{L}\}\). The deterministic scalar
+\(c_F(\sigma)\) sets the expected window count to \(\lambda\).
+The base gains have unit \(\delta\)-moment. In each family
+\(\operatorname{sd}(\log S_x)=\sigma\). For the Weibull family,
+\(T^b\) has shape \(1/b\) and
+\(\operatorname{Var}(\log T)=(\log\Gamma)''(1)=\sum_{j\ge1}j^{-2}
+=\pi^2/6\), by differentiating the exponential moment of \(\log T\)
+and the Euler product for \(\Gamma\).
+
+\begin{theorem}
+For each \(\sigma>0\), both calibrating scalars exist and are unique.
+As \(\sigma\to\infty\), both tend to \((\lambda/\pi)^{1/\delta}\).
+For the calibrated detection probabilities, write \(q_F=\sum_x p_{F,x}^2\).
+Then
+\begin{align}
+ q_{\rm W}&\sim\lambda\,2^{-\delta\sqrt{6}\,\sigma/\pi},\label{eq:weib}\\
+ q_{\rm L}&\sim\lambda\,\Phi(-\delta\sigma/\sqrt{2})
+          \sim \frac{\lambda}{\delta\sqrt{\pi}\,\sigma}\,
+                    e^{-\delta^2\sigma^2/4},\label{eq:log}
+\end{align}
+where \(\Phi\) is the standard normal cdf. Let \(N_F\) denote the
+restricted process and \(P_F\) the Poisson process on \(W\) with
+intensity measure
+\[
+ \mu_F(A)=\sum_{x\in\mathcal X}
+          \Prob\{|x|^\beta/(c_F(\sigma) U_F)\in A\},
+          \qquad A\subseteq W\ \text{Borel}.
+\]
+Then \(\TV(\Law(N_F),\Law(P_F))=\Theta(q_F)\) for each family.
+In particular the lognormal-to-Weibull ratio of the two process
+distances tends to zero.
+\end{theorem}
+
+\begin{proof}
+Let \(K(r)=\#\{x\in\mathcal X:|x|\le r\}\) and let
+\(d=1/\sqrt{2}\) be the nearest distance. Unit squares centered at the
+lattice sites form a tiling, with each point at distance at most \(d\)
+from its tile center. The union of tiles counted by \(K(r)\) contains
+the disc of radius \((r-d)_+\) up to null sets and is inside the disc of
+radius \(r+d\). Hence for \(r>0\),
+\begin{equation}
+ H(r):=\frac{K(r)}{\pi r^2}\in[0,4],\qquad
+ H(r)=0\ (r<d),\qquad \lim_{r\to\infty}H(r)=1.
+ \label{eq:geometry}
+\end{equation}
+The bound follows from \(r+d\le2r\) when \(r\ge d\).
+
+For a generic gain \(U\) and scale \(c>0\), let \(U_1,U_2\) be independent
+copies and set \(V_1=U_1\), \(V_2=\min(U_1,U_2)\).
+For \(k=1,2\) put \(R_k=(cV_k)^{1/\beta}\).
+The single-site detection probability is \(p_x=\Prob(R_1\ge|x|)\).
+Independence of the copies gives \(p_x^2=\Prob(R_2\ge|x|)\). Tonelli
+and radius-squared weighting give
+\begin{equation}
+ \sum_{x\in\mathcal X} p_x^k
+  =\E K(R_k)
+  =\pi c^\delta\E V_k^\delta\,\E_k H(R_k),
+ \label{eq:tilt}
+\end{equation}
+where \(\E_k\) uses the original draw law weighted by
+\(V_k^\delta/\E V_k^\delta\). Because \(H\) is bounded and
+\(\E V_k^\delta\le1\), the entire infinite lattice is included in a
+finite expectation.
+
+For fixed \(\sigma\), \(c\mapsto \sum_x p_x\) is strictly increasing,
+since all gain tails are strictly decreasing at positive arguments.
+It is continuous by termwise continuity and domination by the
+summable probabilities at an upper scale on each compact scale
+interval. It tends to zero as \(c\downarrow0\) by \eqref{eq:tilt}.
+For every finite set of transmitters, the expected number detected
+in that set tends to its cardinality as \(c\to\infty\), so the total mean
+tends to infinity. This proves exact calibratability.
+
+\medskip\noindent\textbf{Weibull family.}
+For \(k=1,2\), \(V_k\) is distributed as \(T_k^b/\Gamma(1+n)^{1/\delta}\),
+where \(T_k\) is exponential of rate \(k\), by taking the minimum of
+\(k\) rate-one draws. Therefore
+\[
+ \E V_k^\delta=k^{-n},
+ \qquad T_k\text{ under the weighted law has distribution }
+ \operatorname{Gamma}(n+1,\mathrm{rate}\ k).
+\]
+Under that law, \(T_k/n\to 1/k\) in probability by the gamma mean and
+variance, \((n+1)/k\) and \((n+1)/k^2\). Stirling's formula gives
+\(\log\Gamma(1+n)/n=\log n-1+o(1)\). Consequently
+\[
+ \frac{\log R_k}{b}
+   =\frac{1}{\beta}
+      \left(\frac{\log c}{b}+\log T_k-\frac{\log\Gamma(1+n)}{n}\right)
+   \ \xrightarrow{\Prob_k}\ \frac{1-\log k}{\beta}>0
+\]
+for \(k=1,2\), whenever \(\log c\) stays bounded. Thus the tilted
+radius tends to infinity and \(\E_k H(R_k)\to1\) by boundedness of
+\(H\).
+
+\medskip\noindent\textbf{Lognormal family.}
+For \(k=1\), the weighting changes \(Z\) to a normal of mean
+\(\delta\sigma\) and unit variance, by completing the square. Hence
+\(\log R_1=(\log c+\delta\sigma^2/2+\sigma G)/\beta\) under that
+law, where \(G\) is standard normal. For bounded \(\log c\) this tends
+to infinity in probability, so \(\E_1 H(R_1)\to1\).
+
+For \(k=2\), put \(A=(Z_1+Z_2)/\sqrt{2}\) and
+\(B=(Z_1-Z_2)/\sqrt{2}\). They are independent standard normals.
+With \(a=\delta\sigma/\sqrt{2}\) one has
+\[
+ \min(Z_1,Z_2)=\frac{A-|B|}{\sqrt{2}},\qquad
+ V_2^\delta=e^{a A-a|B|-a^2}.
+\]
+Completing the square in each of the independent expectations yields
+\(\E e^{aA}=e^{a^2/2}\) and
+\(\E e^{-a|B|}=2e^{a^2/2}\Phi(-a)\). Thus
+\(\E V_2^\delta=2\Phi(-a)\).
+Under the weighted law, \(A=a+G\) and \(J=|B|\) has density on \([0,\infty)\)
+proportional to \(e^{-a t-t^2/2}\), independently of \(G\).
+For any \(\eta>0\), substituting \(t=u+\eta\) in the tail integral
+shows \(\Prob_2(J>\eta)\le e^{-a\eta}\). The log-radius under this law is
+\[
+ \log R_2=\frac{\log c+\sigma(G-J)/\sqrt{2}}{\beta}.
+\]
+For bounded \(\log c\), \(\log R_2/\sigma\) converges in distribution to
+\(G/(\sqrt{2}\beta)\). For any fixed \(r>0\), it follows that
+\(\Prob_2(R_2>r)\to1/2\), by continuity of the limit cdf at zero.
+In particular the weighted probability of every fixed annulus
+\([d,r]\) tends to zero. In \eqref{eq:geometry}, the factor \(H\) vanishes
+below \(d\), and on \(R_2>r\) it is uniformly close to one for large \(r\).
+Thus \(\E_2 H(R_2)\to 1/2\).
+
+\medskip\noindent\textbf{Calibrated asymptotics.}
+For both families the \(k=1\) formula tends to \(\pi c^\delta\) at
+each fixed \(c>0\). Bracket \((\lambda/\pi)^{1/\delta}\) by arbitrary
+strictly smaller and larger positive scales and use monotonicity of
+the exact mean. This proves convergence of the calibrating scales.
+In particular their logarithms are bounded, so the \(k=2\) estimates
+apply to those scales. The pair moment and weighted geometry factor
+give \eqref{eq:weib} and the first equivalence in \eqref{eq:log}. For
+the second equivalence, substituting \(t=a+u/a\) in the standard
+normal tail and using dominated convergence gives
+\(\Phi(-a)\sim e^{-a^2/2}/(a\sqrt{2\pi})\).
+
+The contribution from transmitters in any fixed disc of radius \(r\)
+is a vanishing fraction of \(q_F\). To see this, replace \(H(u)\) in
+the pair calculation by \(K(\min(r,u))/(\pi u^2)\). This bounded ratio
+vanishes below \(d\) and tends to zero at infinity. The tilted
+probability of every intervening compact annulus tends to zero for
+both families.
+
+Finally, \(\sup_x p_{F,x}\) occurs at the nearest sites and is at most
+\(\sqrt{q_F}\to0\). Applying \eqref{eq:tv} and the void expansion gives
+the two-sided order bounds and the distance ratio.
+\end{proof}
+
+\section{Interpretation and relation to prior results}
+
+The two families use continuous positive gains and a single
+deterministic scale per law and spread. This scale can also be read
+as common transmit power within each experiment. Both scalars
+approach the same positive value, and the pair estimates hold at
+any fixed positive scale as well. The detection
+threshold, receiver, path-loss exponent, and transmitter positions
+are fixed. Matching the standard deviation of log gain also matches
+the spread measured in decibels. The squared probabilities measure
+the chance that a source would be detected in two independent fading
+draws. The Weibull pair moment loses a factor \(2^{-n}\) when the
+exponential rate doubles. For the lognormal pair, the simultaneous
+Gaussian tail produces the quadratic exponent in \eqref{eq:log};
+the tilted log-radius divides its mass asymptotically between radii
+tending to zero and radii tending to infinity. This accounts for the
+factor \(1/2\) relative to the continuum pair-moment expression.
+
+Keeler, Ross and Xia \cite{krx} ask the fading comparison in Section 5.
+Their Theorem 2.2 already bounds TV on both sides in terms of \(q\),
+with lower constant \((1\wedge\lambda^{-1})/32\).
+Their Proposition 2.6 gives the one-draw ball-count identity, and
+Theorem 1.1 and Remark 1.2 give weak Poisson convergence for the
+normalized lognormal model. Keeler et al. \cite{krxb} restate the
+TV bound in Theorem 1 and study threshold and network-size changes in
+Section IV-A. Their Section III-D illustrates a Rayleigh/exponential
+scale regime whose expected count tends to zero. Their Theorem 3
+treats the strongest-signal order statistics. Theorems 7 and 10
+of B\l aszczyszyn, Karray and Keeler \cite{bkk} give weak Poisson
+convergence and marked distance asymptotics at large lognormal
+variance. Ross and Schuhmacher \cite{rs} give convergence and
+quantitative approximation results under correlated lognormal
+shadowing. The comparison here evaluates \(q\) for two laws at
+matched spread and exactly fixed mean. The lower and upper bounds
+turn those different orders into a comparison of the actual
+point-process errors. These references do not state this comparison.
+
+\begin{thebibliography}{9}
+\bibitem{krx} H. P. Keeler, N. Ross and A. Xia,
+\emph{When do wireless network signals appear Poisson?}
+Bernoulli 24 (2018), 1973--1994.
+\href{https://arxiv.org/abs/1411.3757}{arXiv:1411.3757}.
+\bibitem{krxb} H. P. Keeler, N. Ross, A. Xia and B. B\l aszczyszyn,
+\emph{Stronger wireless signals appear more Poisson}.
+IEEE Wireless Commun. Lett. 5 (2016), 572--575.
+\href{https://arxiv.org/abs/1604.02986}{arXiv:1604.02986}.
+\bibitem{bkk} B. B\l aszczyszyn, M. K. Karray and H. P. Keeler,
+\emph{Wireless networks appear Poissonian due to strong shadowing}.
+IEEE Trans. Wireless Commun. 14 (2015), 4379--4390.
+\href{https://arxiv.org/abs/1409.4739}{arXiv:1409.4739}.
+\bibitem{rs} N. Ross and D. Schuhmacher,
+\emph{Wireless network signals with moderately correlated shadowing
+still appear Poisson}. IEEE Trans. Inform. Theory 63 (2017), 1177--1198.
+\href{https://arxiv.org/abs/1606.05825}{arXiv:1606.05825}.
+\end{thebibliography}
+\end{document}
