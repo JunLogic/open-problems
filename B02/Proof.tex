@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\newtheorem{theorem}{Theorem}
+\title{A corner of a projected branching-process fixed-point set}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.7em}
+Let \(S\) be the fixed-point set of the offspring generating function on
+\([0,1]^{\mathcal X}\), and let \(q(A)\) be the vector of probabilities
+that visits to \(A\subseteq\mathcal X\) eventually cease. The geometric
+clause of Braunsteins and Hautphenne's Conjecture~5.1~\cite[\S5]{BH}
+requires every nondifferentiable boundary point of a projection of \(S\)
+to be the projection of some \(q(A)\). Their examples use the projection
+\(S_0\) onto the two types at level zero.
+
+\begin{theorem}
+There is an irreducible two-phase block lower Hessenberg branching
+process for which the ordinary planar boundary of \(S_0\) has a corner
+at \((5/8,\sqrt{4003}-63)\). No extinction vector \(q(A)\) projects
+to this point. In a neighbourhood of the corner, \(S_0\) is a region
+with interior bounded below by two smooth arcs with distinct tangents.
+\end{theorem}
+
+\textbf{Offspring law.}
+The two types at level \(n\geq0\) are \(X_n,Y_n\). Write 0 for the empty
+brood. The level-zero laws are
+\[
+\begin{array}{@{}lcl@{}}
+\toprule
+\text{Parent}&\text{Broods}&\text{Probabilities in the same order}\\
+\midrule
+X_0 & 0,\ X_1,\ Y_1 & 1/2,\ 1/4,\ 1/4\\
+Y_0 & 0,\ X_0,\ X_1,\ 2Y_1,\ X_1+Y_1 & 1/8,\ 1/8,\ 1/8,\ 1/4,\ 3/8\\
+\bottomrule
+\end{array}
+\]
+At level \(n\geq1\) put \(b_n=1-2^{-n-1}\). In either phase the
+parent has a single child: its own phase at level \(n+1\) with
+probability \(b_n/b_{n+1}\), and \(Y_0\) otherwise.
+All reproduction is independent. Every type can reach \(Y_0\);
+from \(Y_0\) one can reach \(X_0\) and both forward lanes. Thus the
+process is irreducible, and each birth goes up by at most one level.
+The law is nonsingular and has at most two children per particle.
+Assumptions (A1)--(A3) in~\cite[\S3]{BH} are invoked for a separate
+global-extinction criterion.
+
+\textbf{Exact projection.}
+Write \(x=s_{X_0},y=s_{Y_0},z=s_{X_1},w=s_{Y_1}\) for coordinates
+of a fixed point. The positive-level equations say that
+\((s_{X_n}-y)/b_n\) is constant in \(n\), and likewise for \(Y\).
+Since \(b_n\to1\), every solution obeys
+\[
+s_{X_n}=(1-b_n)y+b_n u,\qquad
+s_{Y_n}=(1-b_n)y+b_n v\quad(n\ge1)
+\]
+for \(u,v\in[0,1]\), the two lane limits. Conversely these equations
+give a valid tail for any \(u,v,y\in[0,1]\).
+In particular \(z,w\in[y/4,y/4+3/4]\) and every such pair lifts
+to that tail. The base equations give, with \(t=z+w\),
+\begin{align*}
+ x &= \tfrac12+\tfrac t4,\\
+ y &= \tfrac18+\tfrac{x}{8}+\tfrac z8
+                 +\tfrac{w^2}{4}+\tfrac{3zw}{8}
+    = P(t,z):=\tfrac{3}{16}+\tfrac{t}{32}
+         +\tfrac{t^2}{4}+\tfrac{(1-t)z-z^2}{8}.
+\end{align*}
+Together these equations and the box for \(z,w\) are necessary and
+sufficient for membership in \(S_0\).
+
+\textbf{Local boundary.}
+Take \(7/16<t<9/16\). The upper bounds on \(z,w\) are automatic
+when \(z,w\ge0\), \(z+w=t\) and \(y=P(t,z)\), because
+\(0<P(t,z)<1/2\) on \(0\le z\le t\).
+Positivity follows from the offspring expression, and for the upper
+bound use \((1-t)z-z^2\le(1-t)^2/4\) in \(P\).
+The two remaining conditions are
+\[
+ z-P(t,z)/4\ge0,\qquad t-z-P(t,z)/4\ge0.
+\]
+\newpage
+As \(z\) increases from \(0\) to \(t\), the first left-hand side is
+strictly increasing and the second strictly decreasing, since
+\(|P_z(t,z)|<1\). Both conditions hold strictly at the parabola's
+vertex \(z_*(t)=(1-t)/2\), since both \(z_*(t)\) and \(t-z_*(t)\)
+exceed \(1/8\) and \(P/4<1/8\). The feasible \(z\) therefore form
+a closed interval between the unique zeros of the two left-hand
+sides, with the vertex strictly inside. Its image under \(P\) is
+\[
+\left[\min\{L(t),R(t)\},\,P(t,z_*(t))\right],
+\]
+where \(L,R\) are the respective endpoint values. The lower endpoint
+is a minimum by strict concavity and the upper endpoint is strictly
+larger. This is the entire vertical section of \(S_0\) at \(x=1/2+t/4\).
+
+Set \(f_L(t,y)=P(t,y/4)\) and \(f_R(t,y)=P(t,t-y/4)\).
+The endpoint equations are \(L=f_L(t,L)\) and \(R=f_R(t,R)\).
+The functions \(y-f_L(t,y)\) and \(y-f_R(t,y)\) are strictly increasing
+on \([0,1/2]\), since \(|P_z|<1\) on the relevant segments. Thus the
+endpoint values are smooth by the implicit function theorem.
+The difference factors as
+\[
+ f_R(t,y)-f_L(t,y)=(t-y/2)(1/8-t/4).
+\]
+For \(0\le y\le 1/2\) the first factor is positive. Consequently the
+lower boundary uses \(L\) for \(t<1/2\) and \(R\) for \(t>1/2\).
+At \(t_0=1/2\) the endpoint equations coincide and give
+\[
+ y_0=17/64+y_0/64-y_0^2/128
+ \qquad\Longrightarrow\qquad y_0=\sqrt{4003}-63.
+\]
+At the crossing \(\partial_y f_L=\partial_y f_R\). Implicit
+differentiation gives
+\[
+ R'(t_0)-L'(t_0)
+   =-\frac{t_0-y_0/2}{4(1-\partial_y f_L(t_0,y_0))}\ne0.
+\]
+The slopes in \((x,y)\) are four times the slopes in \((t,y)\).
+The upper boundary is separated from the crossing by a positive gap.
+The two lower arcs thus have distinct tangents at a point with
+interior of \(S_0\) on one side.
+
+\textbf{Exclusion for all target sets.}
+Starting with one type \(X_n\), \(n\ge1\), the event of moving
+forward forever has probability
+\(\lim_{m\to\infty}\prod_{j=n}^{m-1}b_j/b_{j+1}=b_n\).
+On this event the entire population is a single path through every
+subsequent level of phase \(X\). Whether visits to \(A\) eventually
+cease is then determined by whether \(A\) is bounded in that phase.
+The deviation of \(q_{X_n}(A)\) from that binary value is at most
+\(1-b_n\). The same argument holds for phase \(Y\). Since \(q(A)\)
+satisfies the fixed-point equations by the branching property, its
+lane limits \(u,v\) are both in \(\{0,1\}\). Any fixed point projecting
+to the corner, however, has
+\[
+ 0<u+v=\frac{t_0-y_0/2}{3/4}<1.
+\]
+The strict inequalities follow from \(t_0=1/2\) and \(0<y_0<1/2\).
+This excludes every \(A\), including the empty set.
+\hfill\(\square\)
+
+\begin{thebibliography}{1}
+\bibitem{BH}
+P. Braunsteins and S. Hautphenne.
+The probabilities of extinction in a branching random walk on a strip.
+\emph{J. Appl. Probab.} \textbf{57} (2020), 811--831.
+\href{https://doi.org/10.1017/jpr.2020.35}{doi:10.1017/jpr.2020.35}.
+\href{https://minerva-access.unimelb.edu.au/server/api/core/bitstreams/32fc7842-1467-5b5e-94b3-63354b015dd1/content\#page=25}{Accepted manuscript}.
+\end{thebibliography}
+\end{document}

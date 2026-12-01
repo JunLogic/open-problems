@@ -1,0 +1,8 @@
+Proof.lean
+'B02.affine_lane_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.projection_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.local_projection_section' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.endpoint_difference' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.crossing_height' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.corner_is_projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B02.corner_excludes_binary' depends on axioms: [propext, Classical.choice, Quot.sound]
