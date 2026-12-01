@@ -94,7 +94,7 @@ No finite lattice cutoff or simulation enters the proof.
 
 Run `python3 verify.py W01` from the aggregate repo. It compiles
 `Proof.lean` with Lean 4.19.0/mathlib, checks for unproved declarations
-in the Lean transcript, and rebuilds the four-page proof. The principal
+in the Lean transcript, and rebuilds the illustrated eight-page proof. The principal
 Lean theorems are:
 
 - `WirelessFading.void_product` proves the countable product formula

@@ -1,5 +1,13 @@
 \documentclass[11pt]{article}
 \usepackage[margin=1in]{geometry}
+\usepackage{xcolor,graphicx}
+\definecolor{sea}{HTML}{006D77}
+\definecolor{warm}{HTML}{A64619}
+\definecolor{ink}{HTML}{193952}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\linespread{1.07}
+\newcommand{\step}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
 \hypersetup{pdftitle={Poisson approximation rates for lognormal and Weibull fading}}
@@ -10,7 +18,7 @@
 \newcommand{\Law}{\mathcal L}
 \newcommand{\Q}{\mathcal Q}
 \allowdisplaybreaks[1]
-\title{Poisson approximation rates for lognormal and Weibull fading}
+\title{\color{ink}Poisson approximation rates for lognormal and Weibull fading}
 \author{}
 \date{2 December 2026}
 \begin{document}
@@ -25,6 +33,26 @@ error decays on a Gaussian scale for lognormal fading and on an
 exponential scale for Weibull fading.
 \end{abstract}
 
+\step{What does the receiver record?}
+Put the receiver at the center of a square in the transmitter grid. At distance
+\(r\), a transmitter with random gain \(S\) produces received power
+\(S/r^\beta\). Take one as the minimum detectable power. Turning this
+inequality around converts a power threshold into a distance:
+\[
+  S/r^\beta\ge 1\quad\Longleftrightarrow\quad r\le S^{1/\beta}.
+\]
+The proof records inverse powers in \((0,1]\). Taking reciprocals loses
+no information about the detected signals.
+
+\begin{center}
+\includegraphics[width=.82\linewidth]{Detection.pdf}
+\end{center}
+The cross marks the receiver. Each circle counts sites within one possible
+radius. In the network each transmitter draws its own gain independently.
+A single random circle will let us calculate the \emph{expected} count by
+summing the detection probabilities.
+
+\clearpage
 \section{Reduction to detection probabilities}
 
 Suppose each of countably many independent transmitters contributes
@@ -42,6 +70,10 @@ Then
 As \(m\to0\) with \(\lambda\) fixed, the lower bound in
 \eqref{eq:tv} is \(e^{-\lambda}q(1+O_\lambda(m))/2\).
 
+\step{Couple the two lists of signals}
+A coupling generates both lists together. If they agree, every event
+about the observed signals has the same outcome in both lists.
+Consequently the probability that the lists differ bounds total variation.
 For the upper bound, couple each transmitter's Bernoulli count with an
 Poisson count of mean \(p_x\), using a maximal coupling
 within each pair. The only strictly positive Bernoulli-minus-Poisson
@@ -58,6 +90,7 @@ sets, the component joint probability generating functions multiply
 and converge to those of independent Poisson counts with the summed
 intensities. The countable union bound gives \eqref{eq:tv}.
 
+\step{Ask how often the receiver hears nothing}
 For the lower bound, independence on initial finite sets and continuity
 of probability from above give \(\Prob(N=0)=\prod_x(1-p_x)\).
 When \(m<1\), put \(D=\sum_x[-\log(1-p_x)-p_x]\). The logarithm series
@@ -73,6 +106,7 @@ Since \(q\le\lambda m\) and \(0\le D-(1-e^{-D})\le D^2/2\), the
 claimed expansion follows. In particular \(q\) controls the order of
 the actual process distance.
 
+\clearpage
 \section{The calibrated comparison}
 
 Fix \(\beta>2\), \(\delta=2/\beta\), and any target count
@@ -123,6 +157,8 @@ In particular the lognormal-to-Weibull ratio of the two process
 distances tends to zero.
 \end{theorem}
 
+\clearpage
+\step{Count the sites inside a random disc}
 \begin{proof}
 Let \(K(r)=\#\{x\in\mathcal X:|x|\le r\}\) and let
 \(d=1/\sqrt{2}\) be the nearest distance. Unit squares centered at the
@@ -142,7 +178,15 @@ copies and set \(V_1=U_1\), \(V_2=\min(U_1,U_2)\).
 For \(k=1,2\) put \(R_k=(cV_k)^{1/\beta}\).
 The single-site detection probability is \(p_x=\Prob(R_1\ge|x|)\).
 Independence of the copies gives \(p_x^2=\Prob(R_2\ge|x|)\). Tonelli
-and radius-squared weighting give
+gives the first identity below: summing indicators over the sites counts
+the lattice points in the disc. For the second identity, factor the count
+into its area and a correction for the lattice:
+\[
+ K(R_k)=\underbrace{\pi R_k^2}_{\text{disc area}}\,
+        \underbrace{H(R_k)}_{\text{lattice correction}},\qquad
+ R_k^2=c^\delta V_k^\delta .
+\]
+Absorbing the random factor \(V_k^\delta\) into the expectation gives
 \begin{equation}
  \sum_{x\in\mathcal X} p_x^k
   =\E K(R_k)
@@ -163,7 +207,14 @@ For every finite set of transmitters, the expected number detected
 in that set tends to its cardinality as \(c\to\infty\), so the total mean
 tends to infinity. This proves exact calibratability.
 
-\medskip\noindent\textbf{Weibull family.}
+\clearpage
+\step{Weibull fading: taking the smaller draw doubles the rate}
+For two independent unit exponentials, the smaller exceeds \(t\ge0\)
+exactly when both draws exceed \(t\). Its survival probability is therefore
+\[
+ \Prob(\min(T_1',T_2')>t)=e^{-t}e^{-t}=e^{-2t}.
+\]
+
 For \(k=1,2\), \(V_k\) is distributed as \(T_k^b/\Gamma(1+n)^{1/\delta}\),
 where \(T_k\) is exponential of rate \(k\), by taking the minimum of
 \(k\) rate-one draws. Therefore
@@ -172,6 +223,16 @@ where \(T_k\) is exponential of rate \(k\), by taking the minimum of
  \qquad T_k\text{ under the weighted law has distribution }
  \operatorname{Gamma}(n+1,\mathrm{rate}\ k).
 \]
+To see both identities directly, integrate against the rate-\(k\) density.
+The substitution \(u=kt\) gives
+\[
+ \frac{1}{\Gamma(1+n)}\int_0^\infty t^n k e^{-kt}\,dt
+ =\frac{k^{-n}}{\Gamma(1+n)}\int_0^\infty u^n e^{-u}\,du=k^{-n}.
+\]
+Dividing the weighted integrand by this moment leaves the density
+\(k^{n+1}t^n e^{-kt}/\Gamma(1+n)\). The remaining question is where
+its radii lie relative to the grid spacing.
+
 Under that law, \(T_k/n\to 1/k\) in probability by the gamma mean and
 variance, \((n+1)/k\) and \((n+1)/k^2\). Stirling's formula gives
 \(\log\Gamma(1+n)/n=\log n-1+o(1)\). Consequently
@@ -185,7 +246,8 @@ for \(k=1,2\), whenever \(\log c\) stays bounded. Thus the tilted
 radius tends to infinity and \(\E_k H(R_k)\to1\) by boundedness of
 \(H\).
 
-\medskip\noindent\textbf{Lognormal family.}
+\clearpage
+\step{Lognormal fading: why half the area counts}
 For \(k=1\), the weighting changes \(Z\) to a normal of mean
 \(\delta\sigma\) and unit variance, by completing the square. Hence
 \(\log R_1=(\log c+\delta\sigma^2/2+\sigma G)/\beta\) under that
@@ -199,7 +261,14 @@ With \(a=\delta\sigma/\sqrt{2}\) one has
  \min(Z_1,Z_2)=\frac{A-|B|}{\sqrt{2}},\qquad
  V_2^\delta=e^{a A-a|B|-a^2}.
 \]
-Completing the square in each of the independent expectations yields
+The absolute value in the minimum folds the normal density onto the
+positive half-line. Writing \(\phi\) for the standard normal density gives
+\[
+ \E e^{-a|B|}=2\int_0^\infty e^{-at}\phi(t)\,dt
+ =2e^{a^2/2}\int_a^\infty\phi(u)\,du ,
+\]
+since \(-t^2/2-at=-(t+a)^2/2+a^2/2\). Completing the square for
+\(A\) as well yields
 \(\E e^{aA}=e^{a^2/2}\) and
 \(\E e^{-a|B|}=2e^{a^2/2}\Phi(-a)\). Thus
 \(\E V_2^\delta=2\Phi(-a)\).
@@ -218,7 +287,25 @@ In particular the weighted probability of every fixed annulus
 below \(d\), and on \(R_2>r\) it is uniformly close to one for large \(r\).
 Thus \(\E_2 H(R_2)\to 1/2\).
 
-\medskip\noindent\textbf{Calibrated asymptotics.}
+\clearpage
+\step{From the two radius limits to the two error rates}
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(320,72)
+\put(10,30){\vector(1,0){300}}
+\put(160,27){\line(0,1){6}}
+\put(160,17){\makebox(0,0){0}}
+\put(82,55){\makebox(0,0){\color{warm}Negative limit}}
+\put(238,55){\makebox(0,0){\color{sea}Positive limit}}
+\put(82,8){\makebox(0,0){radius shrinks}}
+\put(238,8){\makebox(0,0){radius grows}}
+\end{picture}
+\end{center}
+Under the lognormal pair weighting, the limiting scaled log-radius is a
+centered normal. Each side of zero carries probability one-half. On the
+left a shrinking disc eventually misses every site. On the right the
+lattice count approaches the disc area in relative terms.
+
 For both families the \(k=1\) formula tends to \(\pi c^\delta\) at
 each fixed \(c>0\). Bracket \((\lambda/\pi)^{1/\delta}\) by arbitrary
 strictly smaller and larger positive scales and use monotonicity of
@@ -240,8 +327,17 @@ both families.
 Finally, \(\sup_x p_{F,x}\) occurs at the nearest sites and is at most
 \(\sqrt{q_F}\to0\). Applying \eqref{eq:tv} and the void expansion gives
 the two-sided order bounds and the distance ratio.
+\begin{center}
+\includegraphics[width=.86\linewidth]{Rates.pdf}
+\end{center}
+For illustration, take \(\beta=4\) and \(\lambda=1\). The curves show the
+negative logarithms of the leading terms in (2) and (3). The Weibull
+curve rises linearly with spread. The lognormal curve bends upward
+because its dominant term is quadratic. These are asymptotic formulas
+for the squared detection sums.
 \end{proof}
 
+\clearpage
 \section{Interpretation and relation to prior results}
 
 The two families use continuous positive gains and a single
