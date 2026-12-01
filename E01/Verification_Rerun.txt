@@ -1,0 +1,5 @@
+Proof.lean
+'LarsenElevator.tripCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LarsenElevator.quietBlockTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LarsenElevator.taggedTime' depends on axioms: [propext, Classical.choice, Quot.sound]
+'LarsenElevator.geometricTail' depends on axioms: [propext, Classical.choice, Quot.sound]

@@ -1,0 +1,15 @@
+Proof.lean
+'B01.hessenberg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.irreducible' does not depend on any axioms
+'B01.x_trial_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.y_trial_mass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.marker_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.reset_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.ordinary_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.no_success_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.shifted_geometric_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.eventually_constant_of_no_drop' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.ae_burst_level_dichotomy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.positive_after_excluding_failures' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.five_survival_forms' depends on axioms: [propext, Classical.choice, Quot.sound]
+'B01.six_signatures_distinct' depends on axioms: [propext, Classical.choice, Quot.sound]

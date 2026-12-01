@@ -1,0 +1,47 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=0.83in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\hypersetup{pdftitle={Larsen's unlimited-capacity elevator conjecture}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\newcommand{\Pp}{\mathbb{P}}
+\newcommand{\Ee}{\mathbb{E}}
+\begin{document}
+{\LARGE\bfseries Larsen's unlimited-capacity elevator conjecture}\par
+{\small Proof note \enspace\textperiodcentered\enspace 2 December 2026}\par
+\vspace{2pt}
+
+\textbf{Model.}
+Jeremy Larsen posed the conjecture in a 2023 University of Melbourne project supervised by Peter Taylor~[1,2]. There are \(N\ge 1\) pickup floors and ground. Independent Poisson streams have finite rates \(\lambda_i\), with \(\Lambda=\sum_i\lambda_i\). Whenever free at ground with someone waiting, the car goes to the floor of the globally oldest waiting passenger. It admits everyone waiting there at a boarding cutoff and returns directly to ground. The poster leaves the precise cutoff implicit. The proof allows a cutoff from dispatch through boarding, provided everyone waiting at dispatch on that floor is taken. Fix a tie rule. Let \(B>0\) bound a trip through unloading and readiness at ground, independently of the batch size. With travel time \(c\) between adjacent floors and one door opening \(a\) and closing \(b\) at each endpoint, \(B=2(Nc+a+b)\) suffices.
+
+\textbf{Regeneration.}
+Put \(L=(N+1)B\). With no arrivals over \((s,s+L]\), the car finishes any current trip in at most \(B\). Each new trip then clears one nonempty floor, which stays empty. After at most \(N\) such trips the state is empty and idle at ground, denoted \(e\). This clearing argument uses immediate service of a nonempty floor and works for any choice among such floors. Disjoint length-\(L\) blocks are independently quiet with probability \(p=e^{-\Lambda L}>0\). Thus the first hit \(\tau_e\) from any admissible finite initial state satisfies
+\[
+\Pp(\tau_e>kL)\le (1-p)^k,\qquad \Ee\tau_e\le L/p .
+\]
+For \(\Lambda>0\), take cycles from entry into \(e\) to the next entry after an arrival. They are i.i.d. by the strong Markov property of the marked Poisson stream, with mean length at most \(1/\Lambda+L/p\), using the same bound after the first arrival. The full state (waiting floors in arrival order, car phase, target, residual times and onboard load) is positive Harris recurrent, since every start reaches \(e\) and the cycles spend positive idle time there. Its stationary law is the mean occupation measure of a cycle divided by its mean length. Coupling two states with the same future arrivals makes them coincide at the first quiet block end, so the law is unique and convergence in total variation is bounded by \((1-p)^{\lfloor t/L\rfloor}\). For \(\Lambda=0\) the empty state is absorbing.
+
+\textbf{Pickup and delivery with continuing arrivals.}
+Fix a passenger arriving at floor \(f\). If the current trip serves \(f\) and their arrival meets its cutoff, they reach ground within its residual time \(r\le B\). Otherwise let that trip finish, with \(r=0\) when idle. Until the first subsequent trip to \(f\), every dispatch must choose another floor containing someone older than the tag. Its cutoff removes all such passengers there, and future arrivals cannot restore any. There are therefore at most \(N-1\) intervening trips. The next trip to \(f\) takes the tag, who was waiting at its dispatch. If pickup and ground delivery on that trip occur \(u\) and \(d\) after dispatch, with \(u\le d\le B\), then
+\[
+T_{\rm pickup}\le r+(N-1)B+u,\qquad
+T_{\rm ground}\le r+(N-1)B+d\le L.
+\]
+These are elapsed times from arrival. In particular, a tag arriving just after its floor's cutoff must wait out the current trip and may need a second trip even for \(N=1\). Starting empty, the number waiting or onboard at \(t\ge L\) is bounded by the arrivals in the preceding \(L\) time units. Thus in stationarity it is stochastically dominated by \(\mathrm{Poisson}(\Lambda L)\) and has all exponential moments.
+
+\textbf{Precedent.}
+Boxma, van der Wal and Yechiali~[3, \S5] use the same oldest-queue rule and a finite count of batches ahead of a queue leader, with exponential service and gates at service boundaries. De Haan et al.~[4, App.~D.3.1] use arrival gaps to reach empty in time-limited polling. The bounds here use the elevator's bounded trips and its pickup gate.
+
+\vspace{1pt}
+{\footnotesize
+[1] J. Larsen, \href{https://ms.unimelb.edu.au/__data/assets/pdf_file/0008/4524470/Jeremy_Larsen_-_Modelling_queue_stability_of_spatial_queues_with_a_moving_server1.pdf}{\emph{Modelling queue stability of spatial queues with a moving server}}, poster (2023).\par
+[2] P. Taylor, \href{https://doi.org/10.1007/s11134-022-09837-9}{\emph{Spatial queues with a moving server}}, Queueing Systems 100 (2022), 261--263 (publisher preview consulted).\par
+[3] O. Boxma, J. van der Wal and U. Yechiali, \href{https://pure.uva.nl/ws/files/4345164/62889_295139.pdf}{\emph{Polling with Batch Service}}, Stochastic Models 24 (2008), 604--625.\par
+[4] R. de Haan et al., \href{https://fileserver-az.core.ac.uk/download/572088660.pdf#page=38}{\emph{A Transient Analysis of Polling Systems Operating Under Exponential Time-Limited Service Disciplines}} (2009).\par
+}
+\end{document}

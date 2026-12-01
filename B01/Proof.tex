@@ -1,0 +1,234 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.88in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newcommand{\X}{\mathcal X}
+\newcommand{\E}{\mathcal E}
+\newcommand{\Ssv}{\mathcal S}
+\newcommand{\q}{\boldsymbol q}
+\newcommand{\parq}{\widetilde{\boldsymbol q}}
+\newcommand{\Pp}{\mathbb P}
+\title{Five nonempty-set extinction vectors on a two-phase strip}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2.5em}
+
+\begin{theorem}
+There is an irreducible two-phase block lower Hessenberg branching process
+with exactly five distinct extinction probability vectors of nonempty type
+sets. One of these is the partial-extinction vector.
+Including the empty set gives exactly six vectors.
+\end{theorem}
+
+This gives an affirmative answer to Braunsteins and Hautphenne's
+question in \cite[\S 5(i)]{BH} with \(d=2\). In the manuscript convention
+the empty-set vector is excluded and partial extinction is included.
+The arXiv version counts all phase unions in its preliminary count,
+including the empty union. Here partial extinction is realized by a
+singleton and has a vector distinct from \(\boldsymbol 1\).
+
+\paragraph{Offspring law.}
+Write \(X_j,Y_j\) for the two types at level \(j\ge0\), let
+\(X=\{X_j:j\ge0\}\), \(Y=\{Y_j:j\ge0\}\), and let \(h=X_0\).
+From \(h\), produce two \(h\)'s with probability \(3/4\), the pair
+\(X_1,Y_0\) with probability \(1/8\), and no children with probability
+\(1/8\). From \(Y_0\), produce one \(Y_1\) with probability \(1/2\), one
+\(h\) with probability \(1/4\), and no children with probability \(1/4\).
+
+At level \(n+1\), where \(n\ge0\), use the following integers and probabilities:
+\[
+\begin{aligned}
+K_n&=2^{4n+17}, & C_0&=1,& C_{n+1}&=K_nC_n,\\
+L_n&=2^{2n+16}C_{n+1}, & D_0&=1,& D_{n+1}&=(K_n+L_n+1)D_n,\\
+a_n&=2^{-3n-8}, & b_n&=2^{-n-9}/C_n,& r_n&=2^{-n-9}/D_n.
+\end{aligned}
+\]
+Every parent independently chooses a forward brood as follows.
+\begin{itemize}
+\item \(X_{n+1}\) produces \(K_n\) children of type \(X_{n+2}\) with
+probability \(a_n\). This outcome also produces one \(Y_{n+2}\) if \(n+2\)
+is even. In the remaining case, it produces two \(X_{n+2}\)'s with
+conditional probability \(3/4\) and zero children with conditional
+probability \(1/4\).
+\item \(Y_{n+1}\) produces \(L_n\) children of type \(Y_{n+2}\) with
+probability \(b_n\) and zero children otherwise.
+\end{itemize}
+We call the respective \(K_n\)- or \(L_n\)-child forward outcome a burst.
+Independently of the forward brood, each parent at level \(n+1\) adds
+one \(h\) child with probability \(r_n\). Thus every law has rational
+probabilities and at most six possible broods. The maximum brood size
+can grow with the level. Every edge increases the level by at most one.
+The two forward chains are reachable from \(h\), and each type can
+produce \(h\), so the mean-progeny graph is strongly connected.
+
+\paragraph{Extinction events.}
+Let \(\E(A)\) be the event that eventually no generation contains a
+type in \(A\), and let \(\Ssv(A)=\E(A)^c\). The coordinate \(q_z(A)\)
+is \(\Pp_z(\E(A))\) starting with one individual of type \(z\).
+Write \(\q=\q(\X)\), where \(\X=X\cup Y\).
+If a type \(u\) has a directed path of length \(m\ge1\) to \(v\), a
+chosen \(u\) particle has probability at least some \(c>0\) of producing
+\(v\) along that path within the next \(m\) generations. Whenever \(u\)
+is present, take such a trial and wait \(m\) generations before taking
+another. The probability of \(k\) trials occurring and all failing is
+at most \((1-c)^k\), by conditioning on each trial's starting history.
+Restarting at each deterministic generation shows that on \(\Ssv(\{u\})\),
+\(v\) appears arbitrarily late almost surely. Irreducibility and
+countability now give two facts for every starting type. Up to null
+events, partial extinction equals \(\E(\{h\})\), and every nonempty
+set survives on \(H:=\Ssv(\{h\})\).
+
+We use the following event test. A positive probability of
+\(\Ssv(A)\cap\E(B)\) at some starting type distinguishes \(\q(A)\)
+and \(\q(B)\). Indeed, conditional on the tree through generation
+\(t\), the probability of \(\E(A)\) is the product of \(q_z(A)\) over
+all particles of that generation, with the empty product equal to one.
+Equal vectors would give equal conditional probabilities for every \(t\).
+Bounded martingale convergence then gives equal indicators almost
+surely. The stronger order criterion appears in \cite[Theorem 2 and
+Corollary 4]{BBHZ} (preprint numbering).
+
+\paragraph{Positive-probability events.}
+First delete the additional \(h\) children to form a forward tree
+starting from \(X_1\) or \(Y_1\). At offset \(n\) its population is at
+most \(D_n\), since every forward brood there has size at most
+\(K_n+L_n+1\). Conditional on this entire tree, the probability of any
+\(h\) addition on it is at most
+\[
+\sum_{n\ge0}D_n r_n=\sum_{n\ge0}2^{-n-9}=1/256.
+\]
+If no addition occurs there, the forward tree is the full tree. This
+conditional bound applies even when the event selected in the forward tree
+has very small probability.
+
+For \(m\) independent trials with success probability \(p\), the
+probability of no success is bounded above by \((1+mp)^{-1}\), since
+\((1-p)(1+p)\le1\) and \((1+p)^m\ge1+mp\). A burst at offset \(n\)
+gives enough same-phase children for the following bounds:
+\[
+K_n a_{n+1}=L_n b_{n+1}=2^{n+6},
+\qquad
+\Pp(\text{none of those children bursts}\mid\text{the burst})
+\le 2^{-n-6}.
+\]
+Starting with a burst at offset zero, choose one bursting parent
+at each level and seek a burst among its same-phase children.
+Conditional on the initial burst, the chance of any first failure
+is at most \(\sum_{n\ge0}2^{-n-6}=1/32\).
+
+Let \(Y_e=\{Y_j:j\text{ even}\}\) and \(Y_o=\{Y_j:j\text{ odd}\}\).
+The following four events give the survival indicators in the table.
+\begin{enumerate}
+\item \textbf{Ordinary \(X\) survival from \(X_1\).}
+Preassign an ordinary \(0\)-or-\(2\) forward brood independently of
+the burst flags. The ordinary binary tree survives with probability
+\(2/3\), since its extinction probability is the smaller fixed point
+of \((1+3s^2)/4\). Conditional on any such tree the chance of a burst
+flag anywhere on it is at most \(\sum_{n\ge0}2^n a_n\le 1/128\).
+Choose a surviving ordinary tree with no burst flags and no \(h\)
+additions. It contains only \(X\) particles.
+\item \textbf{Bursting \(X\) survival from \(X_1\).}
+Require an initial \(X\) burst and a successful chain of \(X\) bursts.
+This has probability at least \(a_0(1-1/32)\) in the forward tree.
+The \(X\) population at offset \(n\) is at most \(C_n\).
+The number of its emitted \(Y\) children arriving at that offset is
+also at most \(C_n\). For \(n\ge1\) it is at most \(C_{n-1}\),
+and at \(n=0\) it is zero. Conditional on the \(X\) tree, the chance
+that any of these \(Y\) children bursts is at most
+\(\sum_{n\ge0}C_n b_n=1/256\). Require that all those children have
+empty forward broods, and require no \(h\) additions. The only \(Y\)
+visits are at even levels and there are infinitely many of them.
+\item \textbf{\(Y\) survival from \(Y_1\).}
+Require an initial \(Y\) burst, a successful chain of \(Y\) bursts,
+and no \(h\) additions. The chain has probability at least
+\(b_0(1-1/32)\) in the forward tree and visits every positive level
+in \(Y\). The full tree then contains only \(Y\) particles.
+\item \textbf{Hub survival from \(h\).}
+Follow only the two-\(h\) broods. This binary subtree survives
+with probability \(2/3\). On this event every nonempty type set
+survives almost surely by the preceding reachability argument.
+\end{enumerate}
+
+\begin{center}
+\begin{tabular}{llcccccc}
+\toprule
+Witness & Start & \(\X\) & \(X\) & \(Y_o\) & \(Y\) & \(\{h\}\) & \(\varnothing\)\\
+\midrule
+Ordinary \(X\) & \(X_1\) & 1 & 1 & 0 & 0 & 0 & 0\\
+Bursting \(X\) & \(X_1\) & 1 & 1 & 0 & 1 & 0 & 0\\
+\(Y\) survival & \(Y_1\) & 1 & 0 & 1 & 1 & 0 & 0\\
+Hub survival & \(h\) & 1 & 1 & 1 & 1 & 1 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+A 1 indicates survival and a 0 indicates extinction in that column's
+set. All columns differ. For each pair, a differing row gives the
+starting type and positive-probability separation event. In particular
+\(\parq=\q(\{h\})\ne\boldsymbol 1\).
+
+\paragraph{Classification for arbitrary subsets.}
+For each phase let \(F_n\) be the event that some burst in that phase
+occurs at offset \(n\) anywhere in the full tree. On \(F_n\), expose
+the first generation in which such a burst occurs and choose one
+bursting parent in that generation by a deterministic rule.
+Conditional on the tree including its newborn children, those
+children's own reproduction draws are still independent. Partitioning
+over the first burst generation therefore gives
+\(\Pp(F_n\setminus F_{n+1})\le 2^{-n-6}\). This works even when several
+descendant trees have returned from the hub. By the first
+Borel--Cantelli lemma, almost surely only finitely many transitions
+\(F_n\) to \(F_{n+1}^c\) occur. In each phase, the burst levels are
+therefore either bounded or contain every sufficiently large level.
+
+Work on \(H^c\), where every bounded set of types has finitely many
+individuals in the entire genealogy almost surely. Let \(U\) be the
+event of unbounded \(X\) visits, \(V\) the event of unbounded \(X\)
+burst levels, and \(W\) the event of unbounded \(Y\) burst levels.
+Then \(V\subseteq U\). On \(U\), all sufficiently large \(X\) levels
+are visited because the only upward entrance after \(X_1\) is the
+same-phase forward chain. On \(W\), every sufficiently large \(Y\) level
+is visited. On \(V\), every sufficiently large even \(Y\) level is
+visited through the children of \(X\) bursts. If \(W\) fails, all
+\(Y\) bursts together contribute only finitely many children on
+\(H^c\), and all remaining \(Y\) births, apart from finitely many
+hub or level-zero entrances and the initial particle, are at even
+levels and come from \(X\) bursts. If \(V\) also fails, these
+contribute only finitely many children as well.
+
+Consequently, for any nonempty \(A\), its survival event agrees almost
+surely with
+\[
+H\ \cup\
+\begin{cases} U & A\cap X\text{ unbounded}\\ \varnothing & \text{otherwise}\end{cases}
+\ \cup\
+\begin{cases} V\cup W & A\cap Y_e\text{ unbounded}\\ \varnothing & \text{otherwise}\end{cases}
+\ \cup\
+\begin{cases} W & A\cap Y_o\text{ unbounded}\\ \varnothing & \text{otherwise.}\end{cases}
+\]
+Here the events \(U,V,W\) may be restricted to \(H^c\). The relation
+\(V\subseteq U\) reduces the eight combinations to
+\(H, H\cup U, H\cup W, H\cup V\cup W, H\cup U\cup W\).
+These are the survival events of \(\{h\},X,Y_o,Y,\X\), respectively.
+This proves the upper count for this explicit law and completes the
+proof of the theorem.
+
+\begin{thebibliography}{9}
+\bibitem{BH}
+P. Braunsteins and S. Hautphenne.
+The probabilities of extinction in a branching random walk on a strip.
+\emph{J. Appl. Probab.} 57 (2020), 811--831.
+\href{https://doi.org/10.1017/jpr.2020.35}{DOI}
+\quad \href{https://arxiv.org/abs/1805.07634}{arXiv:1805.07634}.
+\bibitem{BBHZ}
+D. Bertacchi, P. Braunsteins, S. Hautphenne, and F. Zucca.
+Extinction probabilities in branching processes with countably many types:
+a general framework.
+\emph{ALEA} 19 (2022), 311--338.
+\href{https://doi.org/10.30757/ALEA.v19-12}{DOI}
+\quad \href{https://arxiv.org/abs/2011.10071}{arXiv:2011.10071}.
+\end{thebibliography}
+\end{document}

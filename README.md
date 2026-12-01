@@ -5,6 +5,8 @@ probability and statistics.
 
 | Problem | Write-up | Formalisation and checks |
 | --- | --- | --- |
+| **B01** · Extinction vectors on a two-phase strip | [PDF](B01/Proof.pdf) · [Statement](B01/Problem.md) | [Lean](B01/Proof.lean) · [Exact checks](B01/reproduce.py) · [Research log](B01/Research_Log.md) |
+| **E01** · Unlimited-capacity elevator stability | [PDF](E01/Proof.pdf) · [Statement](E01/Problem.md) | [Lean](E01/Proof.lean) · [Research log](E01/Research_Log.md) |
 | **P27** · Joint mixability and convex worst-pair costs | [PDF](P27/Proof.pdf) · [LaTeX](P27/Proof.tex) | [Lean](P27/JointMix.lean) · [Exact check](P27/reproduce.py) · [Lean output](P27/Verification_Rerun.txt) |
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
@@ -53,6 +55,9 @@ To build a PDF from its LaTeX source, run
 `latexmk -pdf -interaction=nonstopmode Proof.tex` in the problem folder.
 
 ## Verification scope
+
+- **B01** checks supporting lemmas and exact finite calculations. The written proof connects these to the infinite branching process.
+- **E01** checks abstract trip-count and timing lemmas. The written proof supplies the probabilistic and model-specific arguments.
 
 - **P27** checks the sharp optimum and both witnesses for the
   fixed-cardinality worst-pair problem on the specified finite support.
