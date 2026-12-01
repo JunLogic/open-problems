@@ -54,3 +54,27 @@ Independently ran the companion note's four-date symmetric-random-walk model thr
 Remaining target: for three dates and D₀=0, bound the excess/D₁ uniformly when all three support sizes and W₁(μ₁,μ₂)/D₁ can grow. The square-root lower example is invalid as a lower bound for this target because it fixes the comparator's prefix law. A next adversarial search should vary the *shape* of the terminal spread across middle prices, retaining the exact optimal comparator, rather than only varying its total size.
 
 Follow-up on the proposed shape test: the same script now verifies six more cases, concentrating endpoint spread on alternating middle prices or on the left half. For n=2,4,8 the alternating-case ratios are 1/12, 1/12, 7/96 and the left-half ratios are 1/12, 1/12, 13/192. All fourteen cases certify exactly. These families also leave the unrestricted conjecture open.
+
+## 2026-12-01 · Sharp two-date call bound in Lean
+
+The two-date theorem in the v3 manuscript is now checked in
+[TwoDateBound.lean](gpt_v3/lean/TwoDateBound.lean), together with the binary
+sharpness family in [TwoDateBinary.lean](gpt_v3/lean/TwoDateBinary.lean).
+The shortest-chain API gives the absence of two-step shortcuts. Trimming to a
+minimal positive-to-negative segment exposes the interior zero defects needed
+to order the row prices two steps apart. These row inequalities and the ordered
+exchange intervals give the signed loss estimate directly on call secants.
+
+Each exchange step transfers the same positive moment along all its edges,
+keeps both marginals, and removes twice that moment from the absolute residual.
+The signed price-loss budget is closed and stable under such a step. Minimizing
+the remaining defect in that compact budget set yields an exact martingale
+probability table with price loss at most one quarter of the original defect.
+The binary tables force uniqueness by the row mean and give loss divided by
+defect equal to (1 − 2ε)/4. The witness formulation covers the price estimate
+in the manuscript's two-date theorem.
+
+The [verification guide](gpt_v3/lean/README.md) describes the labelled-table
+interpretation and scratch build. The [compiler transcript](gpt_v3/lean/Compiler_Transcript.txt)
+records the exact theorem types and their axioms under Lean 4.36.0 and Mathlib
+v4.36.0.

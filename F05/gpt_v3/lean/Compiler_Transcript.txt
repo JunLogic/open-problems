@@ -1,0 +1,115 @@
+$ lean --version
+Lean (version 4.36.0, arm64-apple-darwin24.6.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+
+$ git -C .lake/packages/mathlib describe --tags --exact-match
+v4.36.0
+
+$ git -C .lake/packages/mathlib rev-parse HEAD
+fc4f59e577feb1a4956671bc04ac18aaaf8cd842
+
+$ lake build F05.TwoDateBinary F05.TwoDateBound
+⚠ [2131/2412] Replayed F05.Imports
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Data.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.SplitIfs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.BigOperators.Field` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean:5:0: 'Mathlib.Data.Real.Basic' has been deprecated: please replace this import by
+
+import Mathlib.Basic.Real.Basic
+⚠ [2132/2412] Ran F05.Imports:irArts
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Linarith` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.FieldSimp` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.LinearCombination` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Positivity` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Data.Real.Basic` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.Order.BigOperators.Group.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.Ring` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.BigOperators.Ring.Finset` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.SplitIfs` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Tactic.NormNum` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/Imports.lean: imports `Mathlib.Algebra.BigOperators.Field` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3268/3287] Replayed F05.RepairDefs
+warning: F05/RepairDefs.lean: imports `Mathlib.Topology.Order.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/RepairDefs.lean: imports `Mathlib.Topology.Instances.Real.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3269/3287] Ran F05.RepairDefs:irArts
+warning: F05/RepairDefs.lean: imports `Mathlib.Topology.Order.Compact` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/RepairDefs.lean: imports `Mathlib.Topology.Instances.Real.Lemmas` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+⚠ [3280/3287] Replayed F05.RepairChain
+warning: F05/RepairChain.lean:102:2: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: F05/RepairChain.lean:112:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3282/3287] Replayed F05.RepairStep
+warning: F05/RepairStep.lean:109:8: `dif_pos` has been deprecated: Use `dite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  d̵i̵f̵_̵p̵o̵s̵d̲i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: F05/RepairStep.lean:143:4: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+warning: F05/RepairStep.lean:180:6: `push_neg` has been deprecated. Prefer using `push Not` instead.
+If you'd rather continue using `push_neg` in your project, you can implement it as follows:
+```
+open Lean.Parser.Tactic in
+macro "push_neg" cfg:optConfig loc:(location)? : tactic =>
+  `(tactic| push $cfg:optConfig Not $[$loc]?)
+```
+⚠ [3284/3287] Built F05.TwoDateBinary (7.7s)
+warning: F05/TwoDateBinary.lean: imports `Mathlib.Algebra.BigOperators.Fin` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/TwoDateBinary.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+info: F05/TwoDateBinary.lean:129:0: F05.Repair.two_date_binary_certificate (e : ℝ) (he : 0 < e) (hh : e < 1 / 2) :
+  StrictMono (binarySource e) ∧
+    StrictMono binaryTerminal ∧
+      Admissible (fun x => 1 / 2) (fun x => 1 / 2) binaryMatching ∧
+        (∀ (q : Table (Fin 2) 2),
+            Feasible binaryTerminal (binarySource e) (fun x => 1 / 2) (fun x => 1 / 2) q ↔ q = binaryMartingale e) ∧
+          totDefect binaryTerminal (binarySource e) binaryMatching = e ∧
+            (twoDatePrice binaryTerminal (binarySource e) (1 / 2) binaryMatching -
+                  twoDatePrice binaryTerminal (binarySource e) (1 / 2) (binaryMartingale e)) /
+                totDefect binaryTerminal (binarySource e) binaryMatching =
+              (1 - 2 * e) / 4
+info: F05/TwoDateBinary.lean:130:0: 'F05.Repair.two_date_binary_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: F05/TwoDateBinary.lean:131:0: F05.Repair.two_date_no_smaller_coefficient (c : ℝ) (hc : c < 1 / 4) :
+  ∃ e,
+    0 < e ∧
+      e < 1 / 2 ∧
+        Admissible (fun x => 1 / 2) (fun x => 1 / 2) binaryMatching ∧
+          ∑ i, rowTot binaryMatching i = 1 ∧
+            Feasible binaryTerminal (binarySource e) (fun x => 1 / 2) (fun x => 1 / 2) (binaryMartingale e) ∧
+              ∀ (q : Table (Fin 2) 2),
+                Feasible binaryTerminal (binarySource e) (fun x => 1 / 2) (fun x => 1 / 2) q →
+                  c * totDefect binaryTerminal (binarySource e) binaryMatching <
+                    twoDatePrice binaryTerminal (binarySource e) (1 / 2) binaryMatching -
+                      twoDatePrice binaryTerminal (binarySource e) (1 / 2) q
+info: F05/TwoDateBinary.lean:132:0: 'F05.Repair.two_date_no_smaller_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [3285/3287] Ran F05.TwoDateBinary:irArts
+warning: F05/TwoDateBinary.lean: imports `Mathlib.Algebra.BigOperators.Fin` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+warning: F05/TwoDateBinary.lean: imports `Mathlib.Tactic.FinCases` from package `mathlib`, which is designed for use with the module system; consider adding `module` to the start of this file
+ℹ [3286/3287] Built F05.TwoDateBound (1.6s)
+info: F05/TwoDateBound.lean:394:0: F05.Repair.two_date_asian_call_bound.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {N : ℕ} {y : ℕ → ℝ} {s w : ι → ℝ}
+  {ν : Fin N → ℝ} {p f : Table ι N} (hp : Admissible w ν p) (hpMass : ∑ i, rowTot p i = 1) (hf : Feasible y s w ν f)
+  (K : ℝ) :
+  ∃ q, Feasible y s w ν q ∧ ∑ i, rowTot q i = 1 ∧ twoDatePrice y s K p - twoDatePrice y s K q ≤ totDefect y s p / 4
+info: F05/TwoDateBound.lean:395:0: 'F05.Repair.two_date_asian_call_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3287 jobs).

@@ -1,0 +1,70 @@
+\documentclass[10pt]{article}
+\usepackage[letterpaper,margin=0.83in]{geometry}
+\usepackage{amsmath,amssymb}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\pagestyle{empty}
+\begin{document}
+{\large\bfseries F05: Sharp two-date arithmetic Asian-call bound}\par
+\smallskip
+Let $P=(p_{ij})$ be a nonnegative probability table for first prices $x_i$ and
+terminal prices $y_j$. Assume some martingale table has the same row and column
+totals. Set $c(x,y)=((x+y)/2-K)_+$, $V(P)=\sum_{i,j}p_{ij}c(x_i,y_j)$,
+$d_i(P)=\sum_j p_{ij}(y_j-x_i)$ and $D(P)=\sum_i |d_i(P)|$.
+There is a martingale probability table $Q$ with the same totals and
+$V(P)-V(Q)\le D(P)/4$. The coefficient is sharp.
+
+\paragraph{Exchange geometry.}
+Use the exchange-chain lemma for a table with positive defect. It gives a
+shortest chain from a positive row to a negative row in the graph where
+$i\to i'$ if an occupied donor price exceeds an occupied recipient price.
+The lemma follows from feasibility: if the rows reachable from positive
+rows contain no negative row, their positive total defect contradicts
+their occupying a lowest block of the terminal masses. Such a block has
+the smallest moment for its mass at the quoted column totals.
+
+On the shortest chain interior rows have zero defect. Write $x_n$ for the
+first price of row $n$ along the chain, $b_n$ for its greatest occupied
+terminal price, and $a_n$ for the least occupied terminal price of row
+$n+1$. Then $a_n<b_n$ and $b_n\le a_{n+1}$ by the absence of a two-step
+shortcut. Row $n$ has nonnegative defect, so its high is at least its
+first price. Row $n+2$ has nonpositive defect, so its low is at most its
+first price. Thus $x_n\le b_n\le a_{n+1}\le x_{n+2}$.
+
+\paragraph{Signed loss.}
+On edge $n$, swap mass $e/(b_n-a_n)$ between the donor high and recipient
+low, with the same $e>0$ on every edge. Small $e$ is possible because the
+debited cells are occupied and the chain is finite. The swaps preserve
+both marginals. Interior moments cancel, and the endpoint defects move
+towards zero by $e$, reducing $D$ by $2e$.
+
+Let $S_n(x)$ be the secant of $c(x,\cdot)$ over $[a_n,b_n]$.
+Every secant lies in $[0,1/2]$. Also
+$S_n(x_n)\le S_{n+1}(x_{n+2})$. If $c(x_n,b_n)=0$, the lower
+secant is zero. Otherwise the entire upper interval lies on the
+positive affine branch at $x_{n+2}$, so its secant is $1/2$.
+The loss divided by $e$ on edge $n$ is $S_n(x_n)-S_n(x_{n+1})$.
+The sum through edge $n$ is at most $S_n(x_n)$: the first edge uses
+nonnegativity, and the induction step uses the secant comparison to
+cancel the incoming upper bound. Hence the full move loses at most
+$e/2$, one quarter of the defect it removes.
+
+\paragraph{Completion.}
+Minimize $D(R)$ over tables $R$ with the same marginals and
+$V(P)-V(R)\le (D(P)-D(R))/4$. This set contains $P$ and is compact:
+its conditions are closed and every cell is bounded by its row total.
+If a minimizer had positive defect, one exchange move would preserve the
+budget and strictly reduce $D$. A minimizer therefore gives the desired
+martingale $Q$.
+
+\paragraph{Optimality.}
+For $0<\varepsilon<1/2$, take uniform quotes on $\{\varepsilon,1-\varepsilon\}$
+and $\{0,1\}$, and strike $1/2$. The martingale condition forces high
+mass $x/2$ in row $x$, determining a unique feasible table. The matching
+law sends the lower row to zero and the higher row to one. Relative to
+the martingale, its signed row moments are $-\varepsilon/2$ and
+$\varepsilon/2$, so $D=\varepsilon$. The corresponding call secants are
+$\varepsilon/2$ and $(1-\varepsilon)/2$. The excess divided by $D$ is
+$(1-2\varepsilon)/4$, tending to $1/4$ as $\varepsilon$ decreases to zero.
+Thus every smaller universal coefficient fails.
+\end{document}
