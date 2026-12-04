@@ -90,31 +90,60 @@ No finite lattice cutoff or simulation enters the proof.
   exact-mean two-law comparison or of the lognormal half-factor.
   Priority remains open to author feedback.
 
-## Verification scope
+## 2026-12-04 — Lean formalisation progress
 
-Run `python3 verify.py W01` from the aggregate repo. It compiles
-`Proof.lean` with Lean 4.19.0/mathlib, checks for unproved declarations
-in the Lean transcript, and rebuilds the illustrated eight-page proof. The principal
-Lean theorems are:
+The principal audit target is the theorem in `Proof.tex` for every
+`β > 2` and `λ > 0` on the translated square lattice. The families
+are indexed by real `σ > 0`, the observation window is `(0,1]`, and
+the two errors use their own exact intensity measures. The written
+statement retains the leading constants, both equivalents for the
+lognormal squared detection sum, existence and uniqueness of both
+calibrations, and the total variation ratio.
 
-- `WirelessFading.void_product` proves the countable product formula
-  and the two-sided log remainder for a summable detection profile,
-  given a uniform upper bound below one.
-- `WirelessFading.exp_void_remainder` proves the exact quadratic
-  estimate for converting the log deficit into a void probability.
-- `WirelessFading.exact_calibration_limit` proves the monotone squeeze
-  for calibrated scales once the pointwise limits of the mean curves
-  are established.
-- `WirelessFading.calibrated_error_ratio` proves the Gaussian versus
-  exponential error separation from explicit eventual rate bounds
-  on real functions.
+The lattice proof uses the integer floor in each coordinate to tile
+Euclidean space by unit cells. It applies the two-dimensional ball
+volume formula with the exact cell radius `√(1/2)`. Tonelli then
+counts every site for one draw and for the minimum of two independent
+draws. No truncation of the lattice enters those identities.
 
-Lean checks these lemmas with only the standard axioms listed in
-`Verification_Rerun.txt`. The written proof also supplies the
-point-process construction and coupling, the lattice estimates, and
-the calculations and limits that establish the two families' rate
-bounds for use in the formal lemmas. These steps remain to be
-formalized before an end-to-end Lean proof.
+For the Weibull limit, the Lean proof uses a real-shape Gamma
+bound instead of interpolating integer Stirling asymptotics. It
+maximises `t^n exp(-0.9t)` using `log x ≤ x - 1`, leaves
+`exp(-0.1t)` to integrate, and bounds the tilted probability below
+`9n/20` by the variance. Above that threshold the log radius grows at
+least linearly in `n`. These bounds suffice for the expectation of
+the lattice factor to tend to one for both rates. The lognormal
+pair proof uses the fixed reference measure of a standard normal
+and a rate-one exponential after the substitution `J = u/a`. Its
+bounded residual weight tends to one. The limiting sign of the
+normal coordinate gives the factor one-half. Dominated convergence
+also gives the Gaussian tail equivalent after the same substitution
+in the upper tail integral.
+
+The stochastic development uses mathlib's countable product measure
+and the evaluation sigma algebra on measures. The count coupling
+places each positive Poisson count with a Bernoulli detection and
+splits the count-zero atom. The mark sequences are shared when the
+counts agree. This gives the total variation upper bound between
+the two explicit marked superposition laws.
+
+### Lean statement audit
+
+| Written claim | Checked in Lean | Remaining connection |
+| --- | --- | --- |
+| Square lattice geometry, first and squared detection sums | `ballCount_bounds`, `geometryFactor_bounds`, `geometryFactor_limit`, `lattice_detection_sum`, `lattice_squared_detection_sum` | Substitute and normalize the two concrete gain laws in the lattice integrals. |
+| Independent finite observation process and exact intensity | `fading_process_finite_and_intensity` constructs the process and verifies the intensity on measurable subsets of `(0,1]` for a positive gain law with the stated finite radius moment. | Discharge positivity and finiteness for the concrete input measures when applying the process theorem. |
+| Two-sided total variation comparison | `countCoupling_mismatch` and `marked_superposition_tv_upper` prove the explicit marked coupling bound. `fading_process_void` instantiates the independent void product for the observed process, and `totalVariation_void_lower` gives the lower constant `exp(-λ)/4` when `q ≤ 1`. | Identify the Bernoulli marked marginal with the fading law and prove that the Poissonized marginal has independent Poisson counts on disjoint sets with the exact intensity. The first-order expansion of the void discrepancy is recorded in the write-up. |
+| Weibull single and pair moments and escape | `exponential_power_moment`, `weibullTilt_moments`, `weibullTilt_variance`, and `weibull_tilted_geometry_limit` verify the real-shape calculations and the lattice factor limit. | Identify the exponential minimum law in the detection integral and combine the normalization and calibrated scale to obtain the stated equivalent for `q_W`. |
+| Lognormal single and pair asymptotics | `normal_density_tilt`, `normal_folded_half_tilt`, `lognormal_single_geometry_limit`, `lognormal_pair_geometry_limit`, and `normalTail_mills_limit` verify the density calculations, lattice factors, and Gaussian tail constant. | Prove the rotated Gaussian pair law and the weighted change of variables for the original lattice integral, then obtain the two stated equivalents for `q_L`. |
+| Equal log-gain spread and exact calibration | `lognormalGain` and `weibullGain` encode the written formulas. `exact_calibration_exists_unique` and `exact_calibration_limit` verify general calibration steps. | Prove the log-gain variances, including the Weibull log-exponential variance, and instantiate calibration with the actual site probabilities and their pointwise mean limits. |
+| Final ratio | `calibrated_error_ratio` verifies the comparison once the two process error bounds have been derived. | Assemble the preceding law identifications and calibrated detection rate equivalents to prove the ratio for the actual process laws. |
+
+The audit found no mathematical error that changes the written theorem.
+The end-to-end theorem remains unformalised. Run `python3 verify.py W01`
+from the aggregate repository. `Verification_Rerun.txt` records
+the Lean 4.19.0/mathlib build and the principal declarations'
+dependencies on `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Paragraph for Keeler
 

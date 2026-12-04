@@ -11,7 +11,7 @@ probability and statistics.
 | **P27** · Joint mixability and convex worst-pair costs | [PDF](P27/Proof.pdf) · [LaTeX](P27/Proof.tex) | [Lean](P27/JointMix.lean) · [Exact check](P27/reproduce.py) · [Lean output](P27/Verification_Rerun.txt) |
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
-| **W01** · Poisson approximation under matched lognormal and Weibull fading | [PDF](W01/Proof.pdf) · [Statement](W01/Problem.md) | [Lean](W01/Proof.lean) · [Research log](W01/Research_Log.md) |
+| **W01** · Poisson approximation under matched lognormal and Weibull fading | [PDF](W01/Proof.pdf) · [Statement](W01/Problem.md) | [Partial Lean formalisation](W01/Proof.lean) · [Lean output](W01/Verification_Rerun.txt) · [Statement audit](W01/Research_Log.md#lean-statement-audit) |
 
 ## Start a research chat
 
@@ -47,10 +47,23 @@ cd ../mathlib-open-problems
 lake env lean --run Cache/Main.lean get Mathlib/Tactic.lean \
   Mathlib/Analysis/SpecialFunctions/Pow/Real.lean \
   Mathlib/Topology/Order/Compact.lean \
-  Mathlib/MeasureTheory/Integral/Bochner/Basic.lean
+  Mathlib/MeasureTheory/Integral/Bochner/Basic.lean \
+  Mathlib/MeasureTheory/Measure/Lebesgue/VolumeOfBalls.lean \
+  Mathlib/MeasureTheory/Measure/GiryMonad.lean \
+  Mathlib/MeasureTheory/Integral/DominatedConvergence.lean \
+  Mathlib/Analysis/NormedSpace/FunctionSeries.lean \
+  Mathlib/Analysis/SpecialFunctions/Log/Deriv.lean \
+  Mathlib/Analysis/SpecialFunctions/Pow/Asymptotics.lean \
+  Mathlib/Analysis/SpecialFunctions/ImproperIntegrals.lean \
+  Mathlib/Probability/ProductMeasure.lean \
+  Mathlib/Probability/Distributions/Exponential.lean \
+  Mathlib/Probability/Distributions/Gaussian.lean \
+  Mathlib/Probability/Distributions/Poisson.lean \
+  Mathlib/Probability/ProbabilityMassFunction/Constructions.lean
 lake env lean "$proofs/P27/JointMix.lean"
 lake env lean "$proofs/T01/Hommel.lean"
 lake env lean "$proofs/S10/LastSuccess.lean"
+lake env lean "$proofs/W01/Proof.lean"
 ```
 
 To build a PDF from its LaTeX source, run
@@ -72,7 +85,14 @@ To build a PDF from its LaTeX source, run
   four-trial theorem uses a mathematical argument and an exact Python
   certificate for the finite enumeration and full-interval inequalities.
 
-- **W01** checks the countable void product and its remainder, the exact-calibration squeeze, and the implication from the two rate bounds to a vanishing ratio. The point-process coupling, lattice geometry, and fading-specific asymptotics are proved in the write-up.
+- **W01** checks the observation process and its intensity for a positive
+  gain law with a finite radius second moment, the countable void calculation,
+  the marked coupling bound, the square-lattice estimates, and the limits of
+  the tilted lognormal and Weibull lattice integrals. Lean also checks the
+  Gaussian tail equivalent and generic calibration lemmas. The connections
+  from the gain laws to the tilted integrals, calibration of those laws, and
+  the exact-intensity Poisson characterization remain open in Lean. The
+  [statement audit](W01/Research_Log.md#lean-statement-audit) records the scope.
 
 Arjun ([JunLogic](https://github.com/JunLogic)) initiated and directed the
 research and worked through the original arguments. OpenAI's Codex
