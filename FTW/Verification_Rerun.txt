@@ -19,3 +19,8 @@ Proof.lean
 'Feedback.Three.signed_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Feedback.Three.turning_point' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Feedback.Three.classification' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feedback.General.positive_coefficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feedback.General.lim_Q' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feedback.General.asymptotic_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feedback.General.all_reversals' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Feedback.General.exactly_one_two' depends on axioms: [propext, Classical.choice, Quot.sound]

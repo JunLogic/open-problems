@@ -8,7 +8,7 @@ probability and statistics.
 | **B01** · Extinction vectors on a two-phase strip | [PDF](B01/Proof.pdf) · [Statement](B01/Problem.md) | [Lean](B01/Proof.lean) · [Exact checks](B01/reproduce.py) · [Research log](B01/Research_Log.md) |
 | **B02** · A corner of a projected branching-process fixed-point set | [PDF](B02/Proof.pdf) · [Statement](B02/Problem.md) | [Lean](B02/Proof.lean) · [Plot](B02/Projection.png) · [Research log](B02/Research_Log.md) |
 | **E01** · Unlimited-capacity elevator stability | [PDF](E01/Proof.pdf) · [Statement](E01/Problem.md) | [Lean](E01/Proof.lean) · [Research log](E01/Research_Log.md) |
-| **FTW** · Reward reversal in a feedback queue | [PDF](FTW/Proof.pdf) · [Statement](FTW/Problem.md) | [Lean](FTW/Proof.lean) · [Exact check](FTW/reproduce.py) · [Independent audit](FTW/audit.py) · [Research log](FTW/Research_Log.md) |
+| **FTW** · Feedback queue reward reversals for every m ≥ 3 | [PDF](FTW/Proof.pdf) · [Statement](FTW/Problem.md) | [Lean](FTW/Proof.lean) · [Exact check](FTW/reproduce.py) · [Independent audit](FTW/audit.py) · [Research log](FTW/Research_Log.md) |
 | **P27** · Joint mixability and convex worst-pair costs | [PDF](P27/Proof.pdf) · [LaTeX](P27/Proof.tex) | [Lean](P27/JointMix.lean) · [Exact check](P27/reproduce.py) · [Lean output](P27/Verification_Rerun.txt) |
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
@@ -79,7 +79,7 @@ To build a PDF from its LaTeX source, run
 - **B02** checks the infinite recurrence, the exact local projection, and the algebra of the branch crossing. The written proof gives the tangent and extinction arguments.
 - **E01** checks abstract trip-count and timing lemmas. The written proof supplies the probabilistic and model-specific arguments.
 
-- **FTW** checks the uniformised queue, mixed equilibrium, the two published cases and the complete position-three [sign test](FTW/classify.py) with an exact reversal. [Lean output](FTW/Verification_Rerun.txt)
+- **FTW** checks the uniformised queue, mixed equilibrium, the two published cases, a complete position-three [sign test](FTW/classify.py) and counterexamples for every m ≥ 3. [Lean output](FTW/Verification_Rerun.txt)
 - **P27** checks the sharp optimum and both witnesses for the
   fixed-cardinality worst-pair problem on the specified finite support.
 - **T01** checks the finite rejection comparisons, calibration and

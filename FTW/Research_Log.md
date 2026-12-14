@@ -92,3 +92,51 @@ coefficient symbols nᵢ and dᵢ are explicit polynomials in Lean, so
 the proof does not import an evaluated symbolic determinant. The
 determinant notation, numerical peak bracket and printed coefficient
 counts are separately checked in Python.
+
+## General result for every integer m ≥ 3
+
+The first failed monotonicity argument compared the sensitivity of the
+tag throughout level m with that at the last diagonal state. Within a
+single level the sensitivity need not be monotone in position. The
+successful alternative subtracts neighbouring population rows, putting
+the admission boundary at distance d=0. As r=1−q tends to zero the
+resulting array becomes triangular. Its first variation in b=ap at the
+last diagonal vanishes. The shifted second variation K isolates one
+positive source and errors two powers of a smaller at the target.
+Scaling out the power of a at each state replaces path enumeration with
+induction. This argument gives existence for every m. Its smallness
+thresholds can depend on m, and the choice of r depends on a too.
+
+The supplied Lean and written arguments both choose b₁=r² and b₂=2r².
+Thus the gain is of order r⁵ for a fixed sufficiently small positive a,
+with leading coefficient of order a^(m−2) as a tends down to zero.
+These are ordered limits. There is no claim of uniform error in m.
+The gain can be much smaller than the difference in either individual
+sojourn time, explaining why ordinary numerical plots miss the effect.
+
+### General statement audit
+
+* The array operators in `Feedback.General` evaluate row i+1 at argument
+  i. The arrays themselves use the paper's indices, with d=m−j.
+  `vertical`, `raw_equation`, `V_eq`, `change_eq` and `gap_V` derive
+  every perturbed equation and the payoff identity from the queue.
+* `stable` obtains the limits without assuming an invertible perturbation.
+  Given decay after scaling by r^(n+1), forward substitution in L proves
+  decay with one fewer power. For V, multiplying by r² suffices by the
+  barrier on W. For the divided difference of V, r² suffices since both
+  V values have the same limit. `lim_P` and `lim_Q` then pass to the
+  first-order quotient. The PDF uses analyticity for this step instead.
+* `Yedge`, `Ydiff`, `Qedge`, `Kone` and `Kmore` perform the cancellation.
+  `loss_limit` and `scaled_limit` show that the scaled losses have finite
+  limits and the scaled K has a strictly positive limit respectively.
+  `positive_coefficient` gives the sign and `asymptotic_gain` identifies
+  the actual gap limit.
+* `all_reversals` has nested right-neighbourhood quantifiers over a and
+  then r. Its conclusion includes all smaller positive choices, every
+  μ>0, two rewards inside the correct interval, strict reward order, both
+  full mixed best-response predicates and a strict gain in physical units.
+  `exactly_one_two` proves that the property holds at every admissible
+  parameter triple if and only if the positive integer m is 1 or 2.
+  Neither theorem takes a monotonicity, convergence or equilibrium
+  hypothesis. The standard interpretation of the uniformised queue
+  remains the external modelling step described above.

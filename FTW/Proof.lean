@@ -791,6 +791,7 @@ theorem counterexample : ¬ Paradox 3 (1/5) (24/25) 1 := by
 #print axioms counterexample
 end Three
 end Feedback
+end
 
 noncomputable section
 open Set Filter Topology
@@ -1124,4 +1125,839 @@ theorem classification (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hμ : 0 < μ) :
 #print axioms turning_point
 #print axioms classification
 end Feedback.Three
+end
+
+noncomputable section
+open Set Filter Topology
+namespace Feedback.General
+
+/-! Discrepancy equations. Indices are position i and distance d = m-j.
+An operator evaluated at (i,d) gives the equation for position i+1.
+At i=0 in a table we supply boundary data. -/
+
+variable {m i d : ℕ} {a r k : ℝ}
+
+def L (a : ℝ) (X : Table) (i d : ℕ) : ℝ :=
+  (if d = 0 then 1 else 1+a) * X (i+1) d - X i (d+1) -
+  (if 2 ≤ d then a * X (i+1) (d-1) else 0)
+
+def M (X : Table) (i d : ℕ) : ℝ :=
+  if d = 0 then -X (i+1) 0 else if d = 1 then X (i+1) 0 else 0
+
+def S (m : ℕ) (a : ℝ) (X : Table) (i d : ℕ) : ℝ :=
+  X i d - X i (d+1) + (if i = 0 ∧ 2 ≤ d then a * X (m-d+1) (d-1) else 0)
+
+def J (m : ℕ) (X : Table) (i d : ℕ) : ℝ :=
+  if i = 0 ∧ d = 1 then X m 0 else 0
+
+def T (m : ℕ) (a k r : ℝ) (X : Table) (i d : ℕ) : ℝ :=
+  S m a X i d + r * ((if i = 0 then X (m-d) d else 0) +
+    k * (M X i d + r * J m X i d))
+
+def B (m : ℕ) (r : ℝ) (X : Table) (i d : ℕ) : ℝ := M X i d + r * J m X i d
+
+/-- Forward substitution for L. -/
+def solve (a c : ℝ) (f : Table) : Table
+  | 0, _ => c
+  | i+1, d =>
+    (f i d + solve a c f i (d+1) +
+      (if 2 ≤ d then a * solve a c f (i+1) (d-1) else 0)) /
+        (if d = 0 then 1 else 1+a)
+termination_by i d => (i,d)
+decreasing_by all_goals decreasing_tactic
+
+lemma solve_zero (a c : ℝ) (f : Table) (d : ℕ) : solve a c f 0 d = c := by
+  rw [solve]
+
+lemma L_solve (ha : 0 ≤ a) (c : ℝ) (f : Table) (i d : ℕ) :
+    L a (solve a c f) i d = f i d := by
+  unfold L
+  conv => lhs; lhs; lhs; rhs; rw [solve]
+  rw [mul_div_cancel₀ _ (show (if d = 0 then (1:ℝ) else 1+a) ≠ 0 by split <;> positivity)]
+  ring
+
+def X (a : ℝ) : Table := solve a 1 0
+def Y (a : ℝ) : Table := solve a 0 (M (X a))
+def P (m : ℕ) (a : ℝ) : Table := solve a 0 (S m a (X a))
+def Q (m : ℕ) (a : ℝ) : Table := solve a 0
+  (fun i d => S m a (Y a) i d + M (P m a) i d + J m (X a) i d)
+
+lemma LX (ha : 0 ≤ a) (i d : ℕ) : L a (X a) i d = 0 := L_solve ha 1 0 i d
+lemma LY (ha : 0 ≤ a) (i d : ℕ) : L a (Y a) i d = M (X a) i d := L_solve ha _ _ i d
+lemma LP (ha : 0 ≤ a) (m i d : ℕ) : L a (P m a) i d = S m a (X a) i d :=
+  L_solve ha _ _ i d
+lemma LQ (ha : 0 ≤ a) (m i d : ℕ) : L a (Q m a) i d =
+    S m a (Y a) i d + M (P m a) i d + J m (X a) i d := L_solve ha _ _ i d
+
+@[simp] lemma X0 (a : ℝ) (d : ℕ) : X a 0 d = 1 := solve_zero _ _ _ _
+@[simp] lemma Y0 (a : ℝ) (d : ℕ) : Y a 0 d = 0 := solve_zero _ _ _ _
+@[simp] lemma P0 (m : ℕ) (a : ℝ) (d : ℕ) : P m a 0 d = 0 := solve_zero _ _ _ _
+@[simp] lemma Q0 (m : ℕ) (a : ℝ) (d : ℕ) : Q m a 0 d = 0 := solve_zero _ _ _ _
+
+lemma Xedge (ha : 0 ≤ a) (i : ℕ) : X a (i+1) 0 = X a i 1 := by
+  simpa [L,sub_eq_zero] using LX ha i 0
+
+lemma Xone (ha : 0 ≤ a) (i : ℕ) : (1+a)*X a (i+1) 1 = X a i 2 := by
+  simpa [L,sub_eq_zero] using LX ha i 1
+
+lemma Xmore (ha : 0 ≤ a) (i d : ℕ) :
+    (1+a)*X a (i+1) (d+2) = X a i (d+3) + a * X a (i+1) (d+1) := by
+  have h := LX ha i (d+2)
+  simp [L] at h
+  linarith
+
+/-- At failure probability zero the first variation in admission cancels. -/
+lemma Ydiff (ha : 0 ≤ a) (i d : ℕ) :
+    Y a (i+1) (d+1) = X a (i+1) (d+1) - (if d = 0 then 0 else X a (i+1) d) := by
+  induction i using Nat.strong_induction_on generalizing d with
+  | h i ih =>
+    have hprev (k : ℕ) : Y a i (k+2) = X a i (k+2) - X a i (k+1) := by
+      cases i with
+      | zero => simp
+      | succ j => simpa using ih j (by omega) (k+1)
+    induction d with
+    | zero =>
+      have e := LY ha i 1
+      simp [L,M,hprev 0] at e
+      simp
+      apply mul_left_cancel₀ (show 1+a ≠ 0 by positivity)
+      linarith only [e,Xedge ha i,Xone ha i]
+    | succ d hd =>
+      have e := LY ha i (d+2)
+      simp [L,M,hprev (d+1)] at e
+      simp only [Nat.succ_ne_zero, if_false]
+      apply mul_left_cancel₀ (show 1+a ≠ 0 by positivity)
+      cases d with
+      | zero =>
+        simp at hd
+        rw [hd] at e
+        linarith only [e,Xone ha i,Xmore ha i 0]
+      | succ d =>
+        simp only [Nat.succ_ne_zero,if_false] at hd
+        rw [hd] at e
+        linarith only [e,Xmore ha i d,Xmore ha i (d+1)]
+
+lemma Yone (ha : 0 ≤ a) (i : ℕ) : Y a (i+1) 1 = X a (i+1) 1 := by
+  simpa using Ydiff ha i 0
+
+lemma Yedge (ha : 0 ≤ a) (i : ℕ) : Y a (i+2) 0 = 0 := by
+  have e := LY ha (i+1) 0
+  simp [L,M,Yone ha, Xedge ha] at e
+  linarith
+
+def K (m : ℕ) (a : ℝ) (i d : ℕ) : ℝ :=
+  Q m a i d - P m a i d + (if 2 ≤ d then P m a i (d-1) else 0) - Y a (i-1) d
+
+@[simp] lemma K0 (m : ℕ) (a : ℝ) (d : ℕ) : K m a 0 d = 0 := by simp [K]
+
+lemma Qedge (ha : 0 ≤ a) (n : ℕ) :
+    Q (n+3) a (n+3) 0 = K (n+3) a (n+2) 1 := by
+  have e := LQ ha (n+3) (n+2) 0
+  have f := LP ha (n+3) (n+2) 0
+  simp [L,S,M,J,Yedge ha,Yone ha,Xedge ha] at e f
+  simp [K,Yone ha]
+  linarith only [e,f]
+
+lemma Kone (ha : 0 ≤ a) (m i : ℕ) :
+    (1+a)*K m a (i+1) 1 = K m a i 2 + if i = 0 then X a m 0 else 0 := by
+  have e := LQ ha m i 1
+  have f := LP ha m i 1
+  have g := LP ha m i 0
+  cases i with
+  | zero =>
+    simp [L,S,M,J,-mul_eq_zero] at e f g
+    simp [K]
+    linarith only [e,f,g]
+  | succ i =>
+    have j := LY ha i 1
+    have y := Ydiff ha i 1
+    simp [L,S,M,J] at e f g j y
+    simp [K]
+    linarith only [e,f,g,j,y,Yone ha i]
+
+lemma Kmore (ha : 0 ≤ a) (m i d : ℕ) (hd : i+d+3 ≤ m) :
+    (1+a)*K m a (i+1) (d+2) = K m a i (d+3) + a*K m a (i+1) (d+1) +
+      (if i = 0 ∧ 1 ≤ d then a*(X a (m-d) d - X a (m-d-1) d) else 0) := by
+  have e := LQ ha m i (d+2)
+  have f := LP ha m i (d+2)
+  have g := LP ha m i (d+1)
+  cases i with
+  | zero =>
+    have he : m-(d+2)+1 = (m-d-2)+1 := by omega
+    have hg : m-(d+1)+1 = m-d := by omega
+    simp [L,S,M,J,he,hg] at e f g
+    cases d with
+    | zero =>
+      simp [Yone ha,-mul_eq_zero] at e f g
+      simp [K]
+      linarith only [e,f,g]
+    | succ d =>
+      have v := Ydiff ha (m-(d+1)-2) (d+1)
+      have z : m - (d+1) - 2 + 1 = m - (d+1) - 1 := by omega
+      simp only [Nat.succ_ne_zero,if_false,z] at v
+      simp [z,v] at e f g
+      simp [K]
+      linarith only [e,f,g,congrArg (fun u => a*u) v]
+  | succ i =>
+    have j := LY ha i (d+2)
+    have y := Ydiff ha i (d+1)
+    have z := Ydiff ha i (d+2)
+    simp [L,S,M,J] at e f g j y z
+    cases d with
+    | zero =>
+      simp at g
+      simp [K]
+      linarith only [e,f,g,j,y,z]
+    | succ d =>
+      simp at g
+      simp [K]
+      linarith only [e,f,g,j,y,z]
+
+/-! Sign of the mixed coefficient. Scale out the small arrival rate
+before taking its limit. There is no need to count ballot paths. -/
+
+local notation "Z" => 𝓝[>] (0:ℝ)
+
+lemma x_limit (i d : ℕ) : Tendsto (fun a => X a i d) Z (𝓝 1) := by
+  induction i generalizing d with
+  | zero => simp
+  | succ i ih =>
+    induction d using Nat.strong_induction_on with
+    | h d prev =>
+      have h0 : Tendsto (fun a : ℝ => a) Z (𝓝 0) := nhdsWithin_le_nhds
+      by_cases e : d = 0
+      · subst d
+        exact (ih 1).congr' (eventually_mem_nhdsWithin.mono fun a ha => (Xedge (le_of_lt ha) i).symm)
+      by_cases e' : d = 1
+      · subst d
+        have he := (ih 2).div (h0.const_add 1) (by norm_num)
+        rw [add_zero,div_one] at he
+        apply he.congr'
+        filter_upwards [self_mem_nhdsWithin] with a ha
+        change 0 < (a:ℝ) at ha
+        exact (div_eq_iff (by positivity : 1+a ≠ 0)).2 ((Xone ha.le i).symm.trans (mul_comm _ _))
+      obtain ⟨j,rfl⟩ : ∃ j, d = j+2 := ⟨d-2,by omega⟩
+      have he := ((ih (j+3)).add (h0.mul (prev (j+1) (by omega)))).div
+        (h0.const_add 1) (by norm_num)
+      norm_num at he
+      apply he.congr'
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      change 0 < (a:ℝ) at ha
+      exact (div_eq_iff (by positivity : 1+a ≠ 0)).2 ((Xmore ha.le i j).symm.trans (mul_comm _ _))
+
+def loss (i d : ℕ) (a : ℝ) := (X a i (d+1) - X a (i+1) (d+1)) / a^(i+d+1)
+
+lemma loss_rec (ha : 0 < a) (i d : ℕ) :
+    loss i d a = ((if i = 0 then (if d = 0 then 1 else 0) else loss (i-1) (d+1) a) +
+      (if d = 0 then 0 else loss i (d-1) a)) / (1+a) := by
+  have h := ha.le
+  cases i <;> cases d
+  · simp [loss]
+    have he := Xone h 0
+    simp at he
+    field_simp
+    linarith
+  · rename_i d
+    simp [loss,pow_succ]
+    have he := Xmore h 0 d
+    simp at he
+    field_simp
+    linear_combination -(a^d*a)*he
+  · rename_i i
+    simp [loss, Nat.add_assoc]
+    field_simp
+    linear_combination a^(i+2) * (Xone h i - Xone h (i+1))
+  · rename_i i d
+    simp only [loss,Nat.succ_ne_zero,if_false,Nat.add_sub_cancel]
+    let n := i+d+2
+    rw [show i+1+(d+1)+1 = n+1 by omega, show i+(d+1+1)+1 = n+1 by omega,
+      show i+1+d+1 = n by omega,pow_succ]
+    apply (eq_div_iff (by positivity : 1+a ≠ 0)).mpr
+    rw [div_mul_eq_mul_div, ← mul_div_mul_right _ (a^n) ha.ne', ← add_div]
+    apply congrArg (fun t => t / (a^n * a))
+    linarith only [Xmore h i d,Xmore h (i+1) d]
+
+lemma loss_limit (i d : ℕ) : ∃ c, Tendsto (loss i d) Z (𝓝 c) := by
+  induction i using Nat.strong_induction_on generalizing d with
+  | h i prev =>
+    induction d using Nat.strong_induction_on with
+    | h d prev' =>
+      have h1 : ∃ c, Tendsto (fun a => if i = 0 then (if d = 0 then 1 else 0)
+          else loss (i-1) (d+1) a) Z (𝓝 c) := by
+        by_cases h : i = 0
+        · simp only [if_pos h]; exact ⟨_, tendsto_const_nhds⟩
+        · simp only [if_neg h]; exact prev (i-1) (by omega) (d+1)
+      have h2 : ∃ c, Tendsto (fun a => if d = 0 then 0 else loss i (d-1) a) Z (𝓝 c) := by
+        by_cases h : d = 0
+        · simp only [if_pos h]; exact ⟨_, tendsto_const_nhds⟩
+        · simp only [if_neg h]; exact prev' (d-1) (by omega)
+      obtain ⟨_,h₁⟩ := h1
+      obtain ⟨_,h₂⟩ := h2
+      have h0 : Tendsto (fun a : ℝ => a) Z (𝓝 0) := nhdsWithin_le_nhds
+      refine ⟨_, ((h₁.add h₂).div (h0.const_add 1) (by norm_num)).congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      exact (loss_rec ha i d).symm
+
+def scaled (m i d : ℕ) (a : ℝ) := K m a (i+1) (d+1) / a^(i+d)
+
+/-- Boundary sources away from (1,1) have two more powers of a
+than the principal term at the last diagonal state. -/
+def correction (m d : ℕ) (a : ℝ) : ℝ :=
+  if d = 0 then 0 else -a^(m-d-1) * loss (m-d-1) (d-1) a
+
+lemma correction_limit (hd : d+3 ≤ m) : Tendsto (correction m d) Z (𝓝 0) := by
+  unfold correction
+  by_cases h : d = 0
+  · simp [correction,h]
+  obtain ⟨c,hc⟩ := loss_limit (m-d-1) (d-1)
+  have h0 : Tendsto (fun a : ℝ => a) Z (𝓝 0) := nhdsWithin_le_nhds
+  simpa [correction,h,zero_pow (show m-d-1 ≠ 0 by omega)] using
+    (h0.pow (m-d-1)).neg.mul hc
+
+lemma scaled_start (ha : 0 < a) (hd : d+3 ≤ m) :
+    scaled m 0 (d+1) a = (scaled m 0 d a + correction m d a)/(1+a) := by
+  have he := Kmore ha.le m 0 d (by omega)
+  simp only [Nat.zero_add,true_and] at he
+  cases d with
+  | zero =>
+    simp [scaled,correction]
+    simp at he
+    field_simp
+    linarith
+  | succ d =>
+    have hp : m-(d+1)-1+d+1 = m-1 := by omega
+    have hk : (m-1) = m-(d+1)-1 + (d+1) := by omega
+    have hc : correction m (d+1) a =
+        (X a (m-(d+1)) (d+1) - X a (m-(d+1)-1) (d+1))/a^(d+1) := by
+      simp only [correction, Nat.succ_ne_zero, if_false,loss,Nat.add_sub_cancel,hp,
+        show m-(d+1)-1+1 = m-(d+1) by omega,hk,pow_add]
+      field_simp
+      ring
+    rw [hc]
+    simp [scaled]
+    simp at he
+    rw [← add_div, pow_succ a (d+1), eq_div_iff (by positivity : 1+a ≠ 0),
+      div_mul_eq_mul_div, ← mul_div_mul_right _ (a^(d+1)) ha.ne']
+    apply congrArg (fun t => t / (a^(d+1) * a))
+    linarith
+
+lemma scaled_limit (m i d : ℕ) (hd : i+d+2 ≤ m) :
+    ∃ c : ℝ, 0 < c ∧ Tendsto (scaled m i d) Z (𝓝 c) := by
+  have h0 : Tendsto (fun a : ℝ => a) Z (𝓝 0) := nhdsWithin_le_nhds
+  have dv : Tendsto (fun a : ℝ => 1+a) Z (𝓝 1) := by simpa using h0.const_add 1
+  induction i generalizing d with
+  | zero =>
+    induction d with
+    | zero =>
+      refine ⟨1, by norm_num, ?_⟩
+      have t := (x_limit m 0).div dv one_ne_zero
+      rw [div_one] at t
+      apply t.congr'
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      change 0 < (a:ℝ) at ha
+      have e := Kone ha.le m 0
+      simp [scaled]
+      simp at e
+      exact (div_eq_iff (by positivity : 1+a ≠ 0)).mpr (e.symm.trans (mul_comm _ _))
+    | succ d ih =>
+      obtain ⟨c,hc,h⟩ := ih (by omega)
+      have t := (h.add (correction_limit (show d+3 ≤ m by omega))).div dv one_ne_zero
+      rw [add_zero,div_one] at t
+      refine ⟨c,hc,t.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      exact (scaled_start ha (by omega)).symm
+  | succ i ih =>
+    induction d with
+    | zero =>
+      obtain ⟨c,hc,h⟩ := ih 1 (by omega)
+      have t := h.div dv one_ne_zero
+      rw [div_one] at t
+      refine ⟨c,hc,t.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      change 0 < (a:ℝ) at ha
+      have e := Kone ha.le m (i+1)
+      simp at e
+      simp only [Pi.div_apply,scaled,Nat.add_zero]
+      rw [div_eq_iff (by positivity : 1+a ≠ 0),div_mul_eq_mul_div,e.symm.trans (mul_comm _ _)
+        |>.symm]
+    | succ d ih' =>
+      obtain ⟨c,hc,h⟩ := ih (d+2) (by omega)
+      obtain ⟨b,hb,g⟩ := ih' (by omega)
+      have t := (h.add g).div dv one_ne_zero
+      rw [div_one] at t
+      refine ⟨c+b,add_pos hc hb,t.congr' ?_⟩
+      filter_upwards [self_mem_nhdsWithin] with a ha
+      change 0 < (a:ℝ) at ha
+      have e := Kmore ha.le m (i+1) d (by omega)
+      simp at e
+      simp only [Pi.div_apply,scaled]
+      let n := i+1+d
+      rw [show i+(d+2) = n+1 by omega, show i+1+(d+1) = n+1 by omega,
+        show i+1+d = n by rfl, pow_succ,div_eq_iff (by positivity : 1+a ≠ 0),
+        div_mul_eq_mul_div, ← mul_div_mul_right _ (a^n) ha.ne', ← add_div]
+      apply congrArg (fun t => t / (a^n * a))
+      linarith
+
+theorem positive_coefficient (n : ℕ) : ∀ᶠ a in Z, 0 < Q (n+3) a (n+3) 0 := by
+  obtain ⟨c,hc,h⟩ := scaled_limit (n+3) (n+1) 0 (by omega)
+  filter_upwards [self_mem_nhdsWithin,h.eventually (lt_mem_nhds hc)] with a ha hs
+  change 0 < (a:ℝ) at ha
+  rw [Qedge ha.le n]
+  have hh := (lt_div_iff₀ (pow_pos ha (n+1+0))).mp hs
+  simpa using hh
+
+#print axioms positive_coefficient
+end Feedback.General
+end
+
+noncomputable section
+open Set Filter Topology
+namespace Feedback.General
+
+local notation "Z" => 𝓝[>] (0:ℝ)
+
+variable {m i d n : ℕ} {a r k : ℝ} {U V : ℝ → Table} {A : Table}
+
+def Lim (m : ℕ) (U : ℝ → Table) (A : Table) : Prop :=
+  ∀ i d, i+d ≤ m → Tendsto (fun r => U r i d) Z (𝓝 (A i d))
+
+lemma to_zero : Tendsto (fun r : ℝ => r) Z (𝓝 0) := nhdsWithin_le_nhds
+
+lemma recover (ha : 0 < a)
+    (hb : ∀ d, d ≤ m → Tendsto (fun r => U r 0 d) Z (𝓝 (A 0 d)))
+    (hl : ∀ i d, i+d+1 ≤ m → Tendsto (fun r => L a (U r) i d) Z (𝓝 (L a A i d))) :
+    Lim m U A := by
+  intro i d hd
+  induction i generalizing d with
+  | zero => exact hb d (by omega)
+  | succ i ih =>
+    induction d using Nat.strong_induction_on with
+    | h d prev =>
+      have hp : Tendsto (fun r => if 2 ≤ d then a * U r (i+1) (d-1) else 0) Z
+          (𝓝 (if 2 ≤ d then a * A (i+1) (d-1) else 0)) := by
+        by_cases h : 2 ≤ d
+        · simp only [if_pos h]
+          exact (prev (d-1) (by omega) (by omega)).const_mul a
+        · simp only [if_neg h]; exact tendsto_const_nhds
+      have he : (if d = 0 then (1:ℝ) else 1+a) ≠ 0 := by split <;> positivity
+      have eq (w : Table) : (L a w i d + w i (d+1) +
+          (if 2 ≤ d then a * w (i+1) (d-1) else 0)) / (if d = 0 then 1 else 1+a)
+          = w (i+1) d := by
+        unfold L
+        apply (div_eq_iff he).2
+        ring
+      have t := (((hl i d (by omega)).add (ih (d+1) (by omega))).add hp).div_const
+        (if d = 0 then 1 else 1+a)
+      rw [eq A] at t
+      exact t.congr' (Eventually.of_forall (fun r => eq (U r)))
+
+lemma Lim.Mlim (h : Lim m U A) (hd : i+d+1 ≤ m) :
+    Tendsto (fun r => M (U r) i d) Z (𝓝 (M A i d)) := by
+  have t := h (i+1) 0 (by omega)
+  unfold M
+  by_cases h0 : d = 0
+  · simp only [if_pos h0]; exact t.neg
+  by_cases h1 : d = 1
+  · simp only [if_neg h0, if_pos h1]; exact t
+  simp only [if_neg h0,if_neg h1]; exact tendsto_const_nhds
+
+lemma Lim.Jlim (h : Lim m U A) (i d : ℕ) :
+    Tendsto (fun r => J m (U r) i d) Z (𝓝 (J m A i d)) := by
+  unfold J
+  by_cases e : i = 0 ∧ d = 1
+  · simp only [if_pos e]; exact h m 0 (by omega)
+  simp only [if_neg e]; exact tendsto_const_nhds
+
+lemma Lim.Slim (h : Lim m U A) (a : ℝ) (hd : i+d+1 ≤ m) :
+    Tendsto (fun r => S m a (U r) i d) Z (𝓝 (S m a A i d)) := by
+  have t := (h i d (by omega)).sub (h i (d+1) (by omega))
+  unfold S
+  by_cases e : i = 0 ∧ 2 ≤ d
+  · simp only [if_pos e]
+    exact t.add ((h (m-d+1) (d-1) (by omega)).const_mul _)
+  simp only [if_neg e,add_zero]
+  exact t
+
+lemma Lim.Blim (h : Lim m U A) (hd : i+d+1 ≤ m) :
+    Tendsto (fun r => B m r (U r) i d) Z (𝓝 (M A i d)) := by
+  simpa only [B,zero_mul,add_zero] using (h.Mlim hd).add (to_zero.mul (h.Jlim i d))
+
+lemma Lim.Tlim (h : Lim m U A) (a k : ℝ) (hd : i+d+1 ≤ m) :
+    Tendsto (fun r => T m a k r (U r) i d) Z (𝓝 (S m a A i d)) := by
+  have u : Tendsto (fun r => if i = 0 then U r (m-d) d else 0) Z
+      (𝓝 (if i = 0 then A (m-d) d else 0)) := by
+    by_cases e : i = 0
+    · simp only [if_pos e]; exact h (m-d) d (by omega)
+    simp only [if_neg e]; exact tendsto_const_nhds
+  simpa only [T,B,zero_mul,add_zero] using (h.Slim a hd).add
+    (to_zero.mul (u.add ((h.Blim hd).const_mul k)))
+
+def times (n : ℕ) (U : ℝ → Table) (r : ℝ) (i d : ℕ) := r^n * U r i d
+
+lemma L_times (a r : ℝ) (n i d : ℕ) (U : ℝ → Table) :
+    L a (times n U r) i d = r^n * L a (U r) i d := by
+  unfold L times
+  split_ifs <;> ring
+
+lemma T_times (m : ℕ) (a k r : ℝ) (n i d : ℕ) (U : ℝ → Table) :
+    T m a k r (times n U r) i d = r^n * T m a k r (U r) i d := by
+  unfold T S J M times
+  split_ifs <;> ring
+
+def Perturb (m : ℕ) (a k : ℝ) (U V : ℝ → Table) : Prop :=
+  ∀ i d, i+d+1 ≤ m → ∀ᶠ r in Z,
+    L a (U r) i d = r * T m a k r (U r) i d + V r i d
+
+/-- A polynomial bound suffices. Remove one power of r at a time by
+forward substitution at r=0. -/
+lemma stable (ha : 0 < a) (h : Perturb m a k U V)
+    (hb : ∀ d, d ≤ m → Tendsto (fun r => U r 0 d) Z (𝓝 (A 0 d)))
+    (hv : ∀ i d, i+d+1 ≤ m → Tendsto (fun r => V r i d) Z (𝓝 (L a A i d)))
+    (hn : Lim m (times (n+1) U) 0) : Lim m U A := by
+  have small : Lim m (times 1 U) 0 := by
+    induction n with
+    | zero => exact hn
+    | succ n ih =>
+      apply ih
+      apply recover ha
+      · intro d hd
+        have t := (to_zero.pow (n+1)).mul (hb d hd)
+        simpa only [times,zero_pow (Nat.succ_ne_zero _),zero_mul,Pi.zero_apply] using t
+      · intro i d hd
+        have he := (hn.Tlim a k hd).add ((to_zero.pow (n+1)).mul (hv i d hd))
+        have hz : S m a 0 i d + (0:ℝ)^(n+1)*L a A i d = L a 0 i d := by
+          simp [L,S]
+        rw [hz] at he
+        apply he.congr'
+        filter_upwards [h i d hd] with r er
+        rw [L_times,T_times,er,pow_succ r (n+1)]
+        ring
+  apply recover ha hb
+  intro i d hd
+  have t := (small.Tlim a k hd).add (hv i d hd)
+  rw [show S m a 0 i d = 0 by simp [S], zero_add] at t
+  apply t.congr'
+  filter_upwards [h i d hd] with r er
+  rw [T_times, pow_one, er]
+
+def quot (U : ℝ → Table) (A : Table) (r : ℝ) (i d : ℕ) := (U r i d - A i d)/r
+
+lemma L_quot (a r : ℝ) (i d : ℕ) (U : ℝ → Table) (A : Table) :
+    L a (quot U A r) i d = (L a (U r) i d - L a A i d) / r := by
+  unfold L quot
+  split_ifs <;> ring
+
+end Feedback.General
+end
+
+noncomputable section
+open Set Filter Topology
+namespace Feedback.General
+
+local notation "Z" => 𝓝[>] (0:ℝ)
+variable {m i j d : ℕ} {a p r k : ℝ}
+
+def raw (w : Table) (r : ℝ) (i j : ℕ) :=
+  if i = 0 then r else w i (j+1) - w i j
+
+lemma vertical (h : Rates a (1-r) p) (hi : i+1 ≤ j) (hj : j ≤ m) :
+    let w := W m a (1-r) p
+    (1+rate m a p j)*raw w r (i+1) j =
+      rate m a p (j+1)*raw w r (i+1) (j+1) + (1-r)*raw w r i (j-1) +
+      r*raw w r i j + if i = 0 then r*(r*raw w r j j +
+        rate m a p (j+1)*raw w r (j+1) (j+1)) else 0 := by
+  have h₁ := W_rows h m (i+1) j (by omega) hi (by omega)
+  have h₂ := W_rows h m (i+1) (j+1) (by omega) (by omega) (by omega)
+  dsimp only
+  cases i with
+  | zero =>
+    have hg := diagonal_step h (show 1 ≤ j by omega) le_rfl (show j ≤ m+1 by omega)
+    simp [raw,service,show j ≠ 0 by omega] at h₁ h₂ ⊢
+    linear_combination h₂ - h₁ + r*hg
+  | succ i =>
+    simp [raw,service] at h₁ h₂ ⊢
+    rw [Nat.sub_add_cancel (show 1 ≤ j by omega)]
+    linear_combination h₂ - h₁
+
+def mix (a k r : ℝ) := k*r^2/a
+
+def rawD (m : ℕ) (a k r : ℝ) (i d : ℕ) :=
+  raw (W m a (1-r) (mix a k r)) r i (m-d)
+
+def V (m : ℕ) (a k r : ℝ) (i d : ℕ) := rawD m a k r i d / r
+def change (m : ℕ) (a r : ℝ) (i d : ℕ) := (V m a 2 r i d - V m a 1 r i d)/r^2
+
+lemma mix_valid (ha : 0 < a) (hk : 0 < k) :
+    ∀ᶠ r in Z, 0 < r ∧ r < 1/2 ∧ mix a k r ∈ Ioo (0:ℝ) 1 := by
+  have h : Tendsto (mix a k) Z (𝓝 0) := by
+    unfold mix
+    simpa only [zero_pow (by decide : 2 ≠ 0),mul_zero,zero_div]
+      using ((to_zero.pow 2).const_mul k).div_const a
+  filter_upwards [self_mem_nhdsWithin,to_zero.eventually (gt_mem_nhds (by norm_num : (0:ℝ)<1/2)),
+    h.eventually (gt_mem_nhds zero_lt_one)] with r hr hr' hm
+  change 0 < (r:ℝ) at hr
+  exact ⟨hr,hr',by unfold mix; positivity,hm⟩
+
+lemma rates_mix (ha : 0 < a) (hk : 0 < k) :
+    ∀ᶠ r in Z, Rates a (1-r) (mix a k r) := by
+  filter_upwards [mix_valid ha hk] with r hr
+  exact ⟨ha.le,by linarith [hr.2.1],by linarith [hr.1],Ioo_subset_Icc_self hr.2.2⟩
+
+lemma raw_equation (ha : 0 < a) (h : Rates a (1-r) (mix a k r)) (hd : i+d+1 ≤ m) :
+    L a (rawD m a k r) i d = r * T m a k r (rawD m a k r) i d := by
+  have e := vertical h (show i+1 ≤ m-d by omega) (show m-d ≤ m by omega)
+  let w := W m a (1-r) (mix a k r)
+  change (1+rate m a (mix a k r) (m-d))*raw w r (i+1) (m-d) = _ at e
+  have hh : a * mix a k r = k*r^2 := by unfold mix; field_simp
+  unfold L T S J M rawD
+  dsimp only [w] at e
+  by_cases hd0 : d = 0
+  · subst d
+    have h₀ : rate m a (mix a k r) m = k*r^2 := by simp [rate,hh]
+    have h₁ := rate_zero a (mix a k r) (show m < m+1 by omega)
+    by_cases hi : i = 0 <;> simp [hi,h₀,h₁] at e ⊢ <;> linear_combination e
+  by_cases hd1 : d = 1
+  · subst d
+    have h₀ : rate m a (mix a k r) (m-1) = a := if_pos (by omega)
+    have h₁ : rate m a (mix a k r) m = k*r^2 := by simp [rate,hh]
+    by_cases hi : i = 0 <;>
+      simp [hi,h₀,h₁, show m-1+1=m by omega, show m-1-1=m-2 by omega] at e ⊢ <;>
+      linear_combination e
+  have h₀ : rate m a (mix a k r) (m-d) = a := if_pos (by omega)
+  have h₁ : rate m a (mix a k r) (m-d+1) = a := if_pos (by omega)
+  by_cases hi : i = 0 <;>
+    simp only [hi,h₀,h₁, hd0,hd1, show 2 ≤ d by omega, show m-d-1=m-(d+1) by omega,
+      show m-(d-1)=m-d+1 by omega, and_false, and_true, if_false,if_true,eq_self] at e ⊢ <;>
+    linear_combination e
+
+lemma V_eq (ha : 0 < a) (hk : 0 < k) (m : ℕ) :
+    Perturb m a k (V m a k) 0 := by
+  intro i d hd
+  filter_upwards [rates_mix ha hk] with r h
+  have e := raw_equation ha h hd
+  have eq : L a (V m a k r) i d = L a (rawD m a k r) i d / r := by
+    unfold V L
+    split_ifs <;> ring
+  have et : T m a k r (V m a k r) i d = T m a k r (rawD m a k r) i d / r := by
+    unfold V T S J M
+    split_ifs <;> ring
+  rw [eq,et,e]
+  simp only [Pi.zero_apply]
+  ring
+
+lemma change_eq (ha : 0 < a) (m : ℕ) :
+    Perturb m a 2 (change m a) (fun r => B m r (V m a 1 r)) := by
+  intro i d hd
+  filter_upwards [V_eq ha (by norm_num : (0:ℝ)<2) m i d hd, V_eq ha zero_lt_one m i d hd,
+    self_mem_nhdsWithin] with r h₂ h₁ hr
+  change 0 < (r:ℝ) at hr
+  have el : L a (change m a r) i d =
+      (L a (V m a 2 r) i d - L a (V m a 1 r) i d) / r^2 := by
+    unfold change L
+    split_ifs <;> ring
+  have et : T m a 2 r (change m a r) i d =
+      (T m a 2 r (V m a 2 r) i d - T m a 2 r (V m a 1 r) i d) / r^2 := by
+    unfold change T S J M
+    split_ifs <;> ring
+  have ek : T m a 2 r (V m a 1 r) i d =
+      T m a 1 r (V m a 1 r) i d + r * B m r (V m a 1 r) i d := by
+    unfold T B
+    ring
+  rw [el, h₂, h₁, et, ek]
+  simp only [Pi.zero_apply]
+  field_simp
+  ring
+
+lemma Vbase (m : ℕ) (a k : ℝ) (hr : 0 < r) (d : ℕ) : V m a k r 0 d = 1 := by
+  simp [V,rawD,raw,hr.ne']
+
+lemma chbase (m : ℕ) (a : ℝ) (hr : 0 < r) (d : ℕ) : change m a r 0 d = 0 := by
+  simp [change,Vbase m a _ hr]
+
+lemma rW (ha : 0 < a) (hk : 0 < k) (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    Tendsto (fun r => r * W m a (1-r) (mix a k r) i j) Z (𝓝 0) := by
+  have t := to_zero.mul_const (3*((m:ℝ)+2))
+  rw [zero_mul] at t
+  apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds t
+  · filter_upwards [rates_mix ha hk,self_mem_nhdsWithin] with r h hr
+    exact mul_nonneg (le_of_lt hr) (W_bounds h hi hij hj).1
+  · filter_upwards [rates_mix ha hk,mix_valid ha hk] with r h hr
+    apply mul_le_mul_of_nonneg_left _ hr.1.le
+    apply (W_bounds h hi hij hj).2.trans
+    unfold barrier
+    push_cast
+    have h' := div_le_div_of_nonneg_left (by positivity : 0 ≤ (m:ℝ)+2)
+      (by norm_num : (0:ℝ) < 1/2) (by linarith [hr.2.1] : (1:ℝ)/2 ≤ 1-r)
+    linarith
+
+lemma lim_V (ha : 0 < a) (hk : 0 < k) (m : ℕ) : Lim m (V m a k) (X a) := by
+  apply stable (n := 1) ha (V_eq ha hk m)
+  · intro d _
+    rw [X0]
+    exact tendsto_const_nhds.congr' (eventually_mem_nhdsWithin.mono
+      fun r hr => (Vbase m a k hr d).symm)
+  · intro i d _
+    rw [LX ha.le]
+    exact tendsto_const_nhds
+  · intro i d hd
+    simp only [Pi.zero_apply]
+    by_cases e : i = 0
+    · subst i
+      have t := to_zero.pow 2
+      rw [zero_pow (by decide : 2 ≠ 0)] at t
+      apply t.congr'
+      filter_upwards [self_mem_nhdsWithin] with r hr
+      rw [times,Vbase m a k hr,mul_one]
+    have h₀ := rW ha hk (show 1 ≤ i by omega) (show i ≤ m-d by omega) (show m-d ≤ m+2 by omega)
+    have h₁ := rW ha hk (show 1 ≤ i by omega) (show i ≤ m-d+1 by omega)
+      (show m-d+1 ≤ m+2 by omega)
+    have t := h₁.sub h₀
+    rw [sub_zero] at t
+    apply t.congr'
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    change 0 < (r:ℝ) at hr
+    simp only [times,V,rawD,raw,if_neg e]
+    field_simp
+    ring
+
+lemma lim_change (ha : 0 < a) (m : ℕ) : Lim m (change m a) (Y a) := by
+  apply stable (n := 1) ha (change_eq ha m)
+  · intro d _
+    rw [Y0]
+    exact tendsto_const_nhds.congr' (eventually_mem_nhdsWithin.mono
+      fun r hr => (chbase m a hr d).symm)
+  · intro i d hd
+    rw [LY ha.le]
+    exact (lim_V ha zero_lt_one m).Blim hd
+  · intro i d hd
+    have t := (lim_V ha (by norm_num : (0:ℝ)<2) m i d hd).sub (lim_V ha zero_lt_one m i d hd)
+    rw [sub_self] at t
+    apply t.congr'
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    change 0 < (r:ℝ) at hr
+    simp only [times,change]
+    field_simp
+
+lemma lim_P (ha : 0 < a) (m : ℕ) :
+    Lim m (quot (V m a 1) (X a)) (P m a) := by
+  apply recover ha
+  · intro d _
+    rw [P0]
+    apply tendsto_const_nhds.congr'
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    simp [quot,Vbase m a 1 hr]
+  · intro i d hd
+    rw [LP ha.le]
+    apply ((lim_V ha zero_lt_one m).Tlim a 1 hd).congr'
+    filter_upwards [V_eq ha zero_lt_one m i d hd,self_mem_nhdsWithin] with r h hr
+    change 0 < (r:ℝ) at hr
+    rw [L_quot,h,LX ha.le]
+    simp [hr.ne']
+
+theorem lim_Q (ha : 0 < a) (m : ℕ) :
+    Lim m (quot (change m a) (Y a)) (Q m a) := by
+  apply recover ha
+  · intro d _
+    rw [Q0]
+    apply tendsto_const_nhds.congr'
+    filter_upwards [self_mem_nhdsWithin] with r hr
+    simp [quot,chbase m a hr]
+  · intro i d hd
+    rw [LQ ha.le]
+    have t := (((lim_change ha m).Tlim a 2 hd).add ((lim_P ha m).Mlim hd)).add
+      ((lim_V ha zero_lt_one m).Jlim i d)
+    apply t.congr'
+    filter_upwards [change_eq ha m i d hd,self_mem_nhdsWithin] with r h hr
+    change 0 < (r:ℝ) at hr
+    rw [L_quot,h,LY ha.le]
+    unfold B M quot
+    split_ifs <;> field_simp <;> ring
+
+#print axioms lim_Q
+
+lemma gap_V (ha : 0 < a) (hk : 0 < k) (hm : 1 ≤ m) :
+    ∀ᶠ r in Z, gap m a (1-r) (mix a k r) = 1 + r^2 * V m a k r m 0 := by
+  filter_upwards [rates_mix ha hk,self_mem_nhdsWithin] with r h hr
+  change 0 < (r:ℝ) at hr
+  have e := diagonal_step h hm le_rfl (show m ≤ m+1 by omega)
+  rw [rate_zero a _ (show m < m+1 by omega)] at e
+  simp only [zero_mul,add_zero] at e
+  unfold gap
+  rw [e]
+  simp only [V,rawD,raw,if_neg (show m ≠ 0 by omega),Nat.sub_zero]
+  field_simp
+  ring
+
+theorem asymptotic_gain (ha : 0 < a) (hm : 3 ≤ m) :
+    Tendsto (fun r => (gap m a (1-r) (mix a 2 r) - gap m a (1-r) (mix a 1 r))/r^5)
+      Z (𝓝 (Q m a m 0)) := by
+  apply (lim_Q ha m m 0 le_rfl).congr'
+  filter_upwards [gap_V ha zero_lt_one (show 1 ≤ m by omega),
+    gap_V ha (by norm_num : (0:ℝ)<2) (show 1 ≤ m by omega),self_mem_nhdsWithin] with r e₁ e₂ hr
+  change 0 < (r:ℝ) at hr
+  have hy : Y a m 0 = 0 := by
+    simpa only [Nat.sub_add_cancel (show 2 ≤ m by omega)] using Yedge ha.le (m-2)
+  rw [e₁,e₂,quot,hy,change]
+  field_simp
+  ring
+
+/-- Two actual mixed equilibria with increasing reward and increasing
+position-m payoff. a=λ/μ, r=1-q, and p,t are admission probabilities. -/
+def Reversal (m : ℕ) (a r μ : ℝ) :=
+  let p := mix a 1 r
+  let t := mix a 2 r
+  let R := reward m a (1-r) μ p
+  let S' := reward m a (1-r) μ t
+  R ∈ interval m a (1-r) μ ∧ S' ∈ interval m a (1-r) μ ∧ R < S' ∧
+    Mixed m a (1-r) μ R p ∧ Mixed m a (1-r) μ S' t ∧
+    payoff a (1-r) μ p R m < payoff a (1-r) μ t S' m
+
+/-- For every m ≥ 3, take a sufficiently small positive a, then take
+a sufficiently small positive failure probability. The choices b=r²
+and 2r² reverse the proposed comparison for every time scale. -/
+theorem all_reversals (hm : 3 ≤ m) :
+    ∀ᶠ a in Z, 0 < a ∧ ∀ᶠ r in Z, (1-r) ∈ Ioo (0:ℝ) 1 ∧
+      ∀ μ : ℝ, 0 < μ → Reversal m a r μ := by
+  have hQ : ∀ᶠ a in Z, 0 < Q m a m 0 := by
+    simpa only [Nat.sub_add_cancel hm] using positive_coefficient (m-3)
+  filter_upwards [self_mem_nhdsWithin,hQ] with a ha hs
+  change 0 < (a:ℝ) at ha
+  refine ⟨ha,?_⟩
+  filter_upwards [mix_valid ha zero_lt_one,mix_valid ha (by norm_num : (0:ℝ)<2),
+    (asymptotic_gain ha hm).eventually (lt_mem_nhds hs)] with r hp ht hg
+  have hr := hp.1
+  have hq : 1-r ∈ Ioo (0:ℝ) 1 := ⟨by linarith [hp.2.1], by linarith⟩
+  refine ⟨hq,?_⟩
+  intro μ hμ
+  have hm' : 1 ≤ m := by omega
+  obtain ⟨h₁,h₂⟩ := mixed_of_p hm' ha hq hμ hp.2.2
+  obtain ⟨h₃,h₄⟩ := mixed_of_p hm' ha hq hμ ht.2.2
+  have hlt : mix a 1 r < mix a 2 r :=
+    div_lt_div_of_pos_right (mul_lt_mul_of_pos_right (by norm_num) (pow_pos hr 2)) ha
+  have he := reward_strict hm' ha hq hμ (Ioo_subset_Icc_self hp.2.2)
+    (Ioo_subset_Icc_self ht.2.2) hlt
+  refine ⟨h₁,h₃,he,h₂,h₄,?_⟩
+  rw [h₂.eq_gap,h₄.eq_gap]
+  have hh := (lt_div_iff₀ (pow_pos hr 5)).mp hg
+  rw [zero_mul] at hh
+  exact div_lt_div_of_pos_right (sub_pos.mp hh) hμ
+
+theorem exactly_one_two (hm : 1 ≤ m) :
+    (∀ a q μ : ℝ, 0 < a → q ∈ Ioo (0:ℝ) 1 → 0 < μ → Paradox m a q μ) ↔
+    m = 1 ∨ m = 2 := by
+  constructor
+  · intro h
+    by_contra hbad
+    obtain ⟨a,ha,hs⟩ := (all_reversals (show 3 ≤ m by omega)).exists
+    obtain ⟨r,hq,he⟩ := hs.exists
+    obtain ⟨h₁,h₂,hrs,hp,ht,hz⟩ := he 1 zero_lt_one
+    exact hz.asymm (h a (1-r) 1 ha hq zero_lt_one _ _ _ _ h₁ h₂ hrs hp ht)
+  · rintro (rfl|rfl) a q μ ha hq hμ
+    · exact (paradox_one_two ha hq hμ).1
+    · exact (paradox_one_two ha hq hμ).2
+
+#print axioms asymptotic_gain
+#print axioms all_reversals
+#print axioms exactly_one_two
+end Feedback.General
 end

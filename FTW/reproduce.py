@@ -49,3 +49,14 @@ if __name__ == '__main__':
     gain = check(3, F(1, 5), F(1), F(24, 25), (F(1, 200), F(1, 100)))
     assert gain > 0
     print(f'payoff increase = {gain} ({float(gain):.10g})')
+
+    # Additional exact spot checks of the two-probability construction.
+    # These fixed parameters are illustrative. The all-m theorem in Lean
+    # uses success probabilities and rates that may depend on m.
+    r = F(1, 50)
+    a = F(1, 10)
+    for m in range(3, 12):
+        lo, hi = (solve(m, a, F(1), 1-r, k*r*r/a) for k in (1, 2))
+        gain = (hi[m+1, m+1]-hi[m, m]) - (lo[m+1, m+1]-lo[m, m])
+        assert gain > 0 and hi[m+1, m+1] > lo[m+1, m+1]
+        print(f'm={m} family gain {float(gain):.8g} (sign checked exactly)')

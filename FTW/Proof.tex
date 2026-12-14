@@ -6,7 +6,7 @@
 \definecolor{sea}{HTML}{006C69}
 \definecolor{warm}{HTML}{9A401A}
 \definecolor{rulecolor}{HTML}{B3C9CD}
-\hypersetup{pdftitle={When a higher reward helps the third customer},pdfsubject={Fackrell, Taylor and Wang, Paradox 5.1}}
+\hypersetup{pdftitle={When a higher reward helps in a feedback queue},pdfsubject={Fackrell, Taylor and Wang, Paradox 5.1}}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4.5pt plus 1pt minus 1pt}
 \pagestyle{fancy}\fancyhf{}
@@ -19,11 +19,12 @@
 \newcommand{\ftw}{\href{https://arxiv.org/abs/2102.07644v2}{Fackrell, Taylor and Wang (arXiv:2102.07644v2)}}
 \newcommand{\R}{\mathcal R}
 \begin{document}
-{\LARGE\bfseries\color{ink}When a higher reward helps the third customer\par}
+{\LARGE\bfseries\color{ink}When a higher reward helps in a feedback queue\par}
 \medskip
-\textbf{Result.} The conjecture after Paradox 5.1 in \ftw\ is false at
-the first open index, $m=3$. The published conclusions for $m=1,2$ hold.
-The comparison concerns the payoff conditional on joining in position $m$.
+\textbf{Result.} The conjecture after Paradox 5.1 in \ftw\ holds universally
+exactly for $m=1,2$. We give an exact reversal at $m=3$, classify all
+parameters at that index, and construct reversals for every $m\ge3$.
+We compare payoffs conditional on joining in position $m$.
 
 \step{The adjacent gap}
 Take arrival rate $\lambda>0$, exponential service rate $\mu>0$, success
@@ -84,7 +85,9 @@ rows are interior equilibria. Subtracting their payoffs gives
 \]
 The gain is about $5.56\times10^{-10}$. Rounding both payoffs to eight
 decimal places would hide the reversal. Strict inequalities and continuity
-also give reversals on an open set of parameters.
+also give reversals on an open set of parameters. Indeed the finite
+linear system has a nonzero determinant by uniqueness, so its solution
+varies continuously in the rates and in $p$.
 \newpage
 
 {\LARGE\bfseries\color{ink}Why the comparison is an equilibrium test\par}
@@ -209,4 +212,114 @@ $F(a,a)>F(0,a)>C_0+a C_1>0$. If $C_0<0$, let $u$ be the unique root of
 $F(u,u)=0$. Then $F(b,c)<0$ for $c\le u$ and $F(b,c)>0$ for $b\ge u$.
 This proves the dichotomy, with maximum at $p=u/a$. The bracket above
 comes from testing the two endpoints with exact rationals.
+
+\newpage
+{\LARGE\bfseries\color{ink}Reversals at every position $m\ge3$\par}
+\medskip
+\textbf{Theorem.} Fix $m\ge3$. For all sufficiently small $a>0$, and
+then all sufficiently small $r>0$ depending on $m,a$, the two admission
+probabilities
+\[
+ \color{warm}p_1=r^2/a,\qquad p_2=2r^2/a
+\]
+give strictly increasing rewards \emph{and} strictly increasing payoffs
+at position $m$. This holds for every $\mu>0$ with $\lambda=a\mu$,
+$q=1-r$. The order of the two small-parameter choices matters.
+
+\step{Moving the boundary to zero}
+The idea is to see how long the extra customer behind the tag can affect
+it. Count distance from the admission boundary by $d=m-j$. For $b=kr^2$
+let $V^k_{id}=U_{i,m-d}/r$ on $1\le i\le m-d$ and set $V^k_{0d}=1$.
+By (2) the gap is $1+r^2 V^k_{m0}$. We use the following operators on
+arrays, written at $i\ge1$, $d\ge0$, $i+d\le m$. Brackets denote indicators.
+Omit terms with zero indicator before indexing.
+\begin{align*}
+ (L H)_{id}&=(1+a[d\ge1])H_{id}-H_{i-1,d+1}-a[d\ge2]H_{i,d-1},\\
+ (M H)_{id}&=([d=1]-[d=0])H_{i0},\\
+ (S H)_{id}&=H_{i-1,d}-H_{i-1,d+1}+[i=1,d\ge2]aH_{m-d+1,d-1},\\
+ (E H)_{id}&=[i=1]H_{m-d,d},\qquad (J H)_{id}=[i=d=1]H_{m0}.
+\end{align*}
+For $i>1$, subtraction in (1) gives
+$(1+A_j)U_{ij}=A_{j+1}U_{i,j+1}+qU_{i-1,j-1}+rU_{i-1,j}$.
+At $i=1$ replace the last two terms by
+$r(1+rU_{jj}+A_{j+1}U_{j+1,j+1})$. This proves
+\[
+ LV^k=rT_kV^k,\qquad T_k=S+rE+krM+kr^2J.
+\]
+Put $V=V^1$ and $H=(V^2-V^1)/r^2$. Subtracting gives
+$LH=rT_2H+(M+rJ)V$, with zero boundary row for $H$.
+
+\step{Four triangular solves}
+The operator $L$ is lower triangular in increasing $(i,d)$ with positive
+diagonal when the row $i=0$ is prescribed. At $r=0$ this is also the
+matrix for each perturbed system. Thus $V,H$ extend analytically to zero
+by finite matrix inversion. Write $V=X+rP+O(r^2)$ and $H=Y+rQ+O(r^2)$.
+The initial row is one for $X$ and zero for $Y,P,Q$. Comparing terms gives
+\[
+ LX=0,\quad LY=MX,\quad LP=SX,\quad LQ=SY+MP+JX.\tag{3}
+\]
+The gain in service units is $r^4 H_{m0}$. Its expected leading term
+cancels. Indeed for $i\ge1$,
+\[
+ Y_{i0}=-[i=1],\qquad Y_{id}=X_{id}-[d\ge2]X_{i,d-1}\quad(d\ge1).\tag{4}
+\]
+To check this, use $X_{i0}=X_{i-1,1}$ at $d=0$. At $d=1$,
+$Y_{i-1,2}+X_{i0}=X_{i-1,2}$. For $d\ge2$ subtract the $X$ equations
+at $d$ and $d-1$. This verifies $LY=MX$ with its prescribed initial row.
+
+\newpage
+{\LARGE\bfseries\color{ink}The first surviving term is positive\par}
+
+\step{A recurrence with one positive source}
+For $i,d\ge1$ put
+\[
+ K_{id}=Q_{id}-P_{id}+[d\ge2]P_{i,d-1}-Y_{i-1,d},
+ \qquad K_{0d}=0 .
+\]
+At $d=0$, (3) and (4) give $Q_{m0}=K_{m-1,1}$ since $m\ge3$.
+Indeed $Q_{m0}=Q_{m-1,1}-P_{m0}-Y_{m-1,1}$ and
+$P_{m0}=P_{m-1,1}+X_{m-1,0}-X_{m-1,1}$.
+For $d\ge1$ the remaining equations reduce to
+\begin{align*}
+ (LK)_{id}={}&[i=d=1]X_{m0}\\
+ &+[i=1,d\ge3]a(X_{m-d+2,d-2}-X_{m-d+1,d-2}). \tag{5}
+\end{align*}
+Here is the cancellation in detail. At $d=1$, substitute
+$P_{i0}=P_{i-1,1}+X_{i-1,0}-X_{i-1,1}$ in $L(Q-P)$.
+Including the shifted $P$ term leaves
+$[i\ge2]X_{i-1,0}+[i=1]X_{m0}$. Subtracting the shifted $Y$ equation
+removes the first term. At $d\ge2$, the differences in $S$ cancel by
+(4), and the shifted $Y$ equation is homogeneous. Only $i=1$ can contribute,
+leaving
+\[
+ a\big(Y_{m-d+1,d-1}-X_{m-d+1,d-1}+[d\ge3]X_{m-d+2,d-2}\big).
+\]
+Now apply (4) again.
+
+\step{Scale before taking the limit}
+As $a\downarrow0$, $X_{id}\to1$ by forward substitution. For $d\ge1$,
+let $D_{id}=X_{i-1,d}-X_{id}$. Then
+\[
+ D_{1d}=\left(\frac{a}{1+a}\right)^d,\qquad
+ (1+a)D_{id}=D_{i-1,d+1}+a[d\ge2]D_{i,d-1}\quad(i\ge2).
+\]
+Induction first on $i$, then on $d$, gives $D_{id}=O(a^{i+d-1})$.
+Thus the second line of (5) is $O(a^m)$.
+
+Divide $K_{id}$ by $a^{i+d-2}$ and denote the result by $B_{id}$.
+Equation (5) gives $B_{11}\to1$. In the rest of row one,
+$(1+a)B_{1d}=B_{1,d-1}+o(1)$, since $d\le m-1$.
+For $i\ge2$,
+\[
+ (1+a)B_{id}=B_{i-1,d+1}+[d\ge2]B_{i,d-1}.
+\]
+Every limiting entry is therefore positive. In particular
+$Q_{m0}/a^{m-2}=B_{m-1,1}$ has positive limit. Fix such a small $a$.
+By (4) the payoff gain is $r^5(Q_{m0}+o(1))/\mu>0$ for small $r>0$.
+Both probabilities then lie in $(0,1)$, so page 2 gives strict reward
+order and the mixed equilibria. \hfill$\square$
+
+{\small\color{ink}\textbf{Machine check.} Lean proves these limits directly
+by forward substitution with scaled remainders, without assuming analyticity.
+The final statement is \texttt{Feedback.General.exactly\_one\_two}.}
 \end{document}
