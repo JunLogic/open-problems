@@ -1,6 +1,7 @@
 \documentclass[11pt]{article}
 \usepackage[margin=0.9in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage{graphicx}
 \usepackage[hidelinks]{hyperref}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{4pt}
@@ -23,7 +24,9 @@ to be the projection of some \(q(A)\). Their examples use the projection
 There is an irreducible two-phase block lower Hessenberg branching
 process for which the ordinary planar boundary of \(S_0\) has a corner
 at \((5/8,\sqrt{4003}-63)\). No extinction vector \(q(A)\) projects
-to this point. In a neighbourhood of the corner, \(S_0\) is a region
+to this point. In fact, there are exactly four extinction vectors with
+distinct projections, all outside the open strip
+$1/2<x-y/8<11/16$. In a neighbourhood of the corner, \(S_0\) is a region
 with interior bounded below by two smooth arcs with distinct tangents.
 \end{theorem}
 
@@ -41,7 +44,7 @@ Y_0 & 0,\ X_0,\ X_1,\ 2Y_1,\ X_1+Y_1 & 1/8,\ 1/8,\ 1/8,\ 1/4,\ 3/8\\
 \end{array}
 \]
 At level \(n\geq1\) put \(b_n=1-2^{-n-1}\). In either phase the
-parent has a single child: its own phase at level \(n+1\) with
+parent has a single child in its own phase at level \(n+1\) with
 probability \(b_n/b_{n+1}\), and \(Y_0\) otherwise.
 All reproduction is independent. Every type can reach \(Y_0\);
 from \(Y_0\) one can reach \(X_0\) and both forward lanes. Thus the
@@ -120,7 +123,13 @@ differentiation gives
  R'(t_0)-L'(t_0)
    =-\frac{t_0-y_0/2}{4(1-\partial_y f_L(t_0,y_0))}\ne0.
 \]
-The slopes in \((x,y)\) are four times the slopes in \((t,y)\).
+For a direct check, solving the two quadratics gives
+\begin{align*}
+ L(t)&=\sqrt{3868+252t+36t^2}-(62+2t),\\
+ R(t)&=\sqrt{4380-772t+36t^2}-(66-6t).
+\end{align*}
+In the original coordinates the slopes are
+$4(144/\sqrt{4003}-2)$ on the left and $4(6-368/\sqrt{4003})$ on the right.
 The upper boundary is separated from the crossing by a positive gap.
 The two lower arcs thus have distinct tangents at a point with
 interior of \(S_0\) on one side.
@@ -141,8 +150,47 @@ to the corner, however, has
  0<u+v=\frac{t_0-y_0/2}{3/4}<1.
 \]
 The strict inequalities follow from \(t_0=1/2\) and \(0<y_0<1/2\).
-This excludes every \(A\), including the empty set.
-\hfill\(\square\)
+Indeed $x-y/8=1/2+3(u+v)/16$ for every lift, proving the
+open-strip exclusion.
+
+
+\newpage
+\textbf{Why there are exactly four extinction vectors.}
+Let $u,v$ be the two binary indicators of bounded intersection with
+the positive levels of each phase. Each pair is realised by taking $A$
+to consist of the lanes whose indicator is zero. Given $u,v$, write
+$z=y/4+3u/4$, $w=y/4+3v/4$ and $x=1/2+(z+w)/4$. Substitution in
+the $Y_0$ equation gives $y=F(y)$. For two inputs $y,y'$ the
+difference $F(y)-F(y')$ is $y-y'$ times
+\[
+ \frac1{64}+\frac1{32}+\frac{w+w'}{16}+\frac{3(w+z')}{32}
+ \ \le\ \frac{23}{64}.
+\]
+Thus each pair gives a unique vector. Different sums $u+v$ give different
+values of $x-y/8$. For the two pairs with sum one, the same projection
+would require $f_L(t,y)=f_R(t,y)$ with $t=y/2+3/4$, impossible by the
+factorisation on page 2. This proves the last claim.\hfill$\square$
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{Projection.png}
+\end{center}
+{\small The open circles show the four extinction projections. On the right,
+the dashed curves are finite truncations. The proof uses the exact
+infinite section, independent of the plotted samples.}
+
+\medskip
+\textbf{How the formal check treats extinction.}
+Let $G$ denote the displayed offspring PGF. Set $H_0=\mathbf1$ and
+$H_{k+1}=\mathbf1_{A^c}G(H_k)$ coordinatewise. By conditioning on the
+brood and using independence, $G^n(H_k)$ gives the probability of avoiding
+$A$ in generations $n,\ldots,n+k-1$. As in \cite[\S2]{BH}, first let $k$
+increase to infinity and then $n$ increase to infinity. These monotone
+limits give $q(A)$. Lean checks both limits and the fixed-point equation.
+For a bounded lane intersection, $H_k$ is at least $b_j$ at every level
+$j$ past the last hit, by induction. For an unbounded intersection,
+a future hit gives an upper bound $1-b_j$ on $\lim_k H_k$ by backward
+induction. This upper bound persists under $G$ along the lane. The two
+bounds recover the binary limits without a sample-space construction.
 
 \begin{thebibliography}{1}
 \bibitem{BH}

@@ -1,3 +1,5 @@
+import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.Calculus.TangentCone
 import Mathlib.Tactic
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.Order.IntermediateValue
@@ -666,5 +668,308 @@ theorem forbidden_strip :
 #print axioms extinction_fixed
 #print axioms extinction_tail
 #print axioms forbidden_strip
+end B02
+end
+
+noncomputable section
+open Set Filter Topology
+namespace B02
+
+def leftArc (t : ℝ) := Real.sqrt (3868 + 252*t + 36*t^2) - (62+2*t)
+def rightArc (t : ℝ) := Real.sqrt (4380 - 772*t + 36*t^2) - (66-6*t)
+def height := Real.sqrt 4003 - 63
+def lower (s : ℝ) := min (leftArc (4*s-2)) (rightArc (4*s-2))
+def upper (s : ℝ) := P (4*s-2) (apex (4*s-2))
+def region : Set (ℝ × ℝ) := {z | Projection z.1 z.2}
+def strip := Ioo (39/64:ℝ) (41/64)
+
+variable {s t y : ℝ}
+
+lemma left_id (t y : ℝ) : (y+(62+2*t))^2 - (3868 + 252*t + 36*t^2) =
+    128*(y-P t (y/4)) := by unfold P; ring
+
+lemma right_id (t y : ℝ) : (y+(66-6*t))^2 - (4380 - 772*t + 36*t^2) =
+    128*(y-P t (t-y/4)) := by unfold P; ring
+
+lemma endpoint_form (ht : t ∈ Ioo (7/16) (9/16)) :
+    leftArc t ∈ Ioo 0 (1/2) ∧ rightArc t ∈ Ioo 0 (1/2) ∧
+    leftArc t = P t (leftArc t/4) ∧ rightArc t = P t (t-rightArc t/4) ∧
+    min (leftArc t) (rightArc t) < P t (apex t) ∧
+    ∀ y, Projection (1/2+t/4) y ↔ y ∈ Icc (min (leftArc t) (rightArc t)) (P t (apex t)) := by
+  obtain ⟨l,r,hl,hr,hL,hR,hsec⟩ := local_projection_section ht
+  have hl' : l ∈ Icc 0 t := ⟨hl.1.le,(hl.2.trans (hr.1.trans hr.2)).le⟩
+  have hr' : r ∈ Icc 0 t := ⟨(hl.1.trans (hl.2.trans hr.1)).le,hr.2.le⟩
+  have bl := p_local_bounds ht hl'
+  have br := p_local_bounds ht hr'
+  have el : P t l = P t (P t l / 4) := congrArg (P t) (by unfold leftGap at hL; linarith)
+  have er : P t r = P t (t - P t r / 4) := congrArg (P t) (by unfold rightGap at hR; linarith)
+  have L : leftArc t = P t l := by
+    have h : 3868+252*t+36*t^2 = (P t l + (62+2*t))^2 := by
+      linarith only [left_id t (P t l), el]
+    unfold leftArc
+    rw [h, Real.sqrt_sq (by linarith [ht.1,bl.1])]
+    ring
+  have R : rightArc t = P t r := by
+    have h : 4380-772*t+36*t^2 = (P t r + (66-6*t))^2 := by
+      linarith only [right_id t (P t r), er]
+    unfold rightArc
+    rw [h, Real.sqrt_sq (by linarith [ht.2,br.1])]
+    ring
+  rw [L,R]
+  refine ⟨bl,br,el,er,lt_of_le_of_lt (min_le_left _ _) ?_,hsec⟩
+  rw [apex_identity t l]
+  linarith only [sq_pos_of_ne_zero (sub_ne_zero.mpr hl.2.ne)]
+
+lemma switch (ht : t ∈ Ioo (7/16) (9/16)) :
+    (t ≤ 1/2 → leftArc t ≤ rightArc t) ∧ (1/2 ≤ t → rightArc t ≤ leftArc t) := by
+  obtain ⟨bl,br,el,er,_,_⟩ := endpoint_form ht
+  have e := endpoint_difference t (leftArc t)
+  have f := endpoint_difference t (rightArc t)
+  constructor
+  · intro h
+    have h1 : leftArc t ≤ P t (t-leftArc t/4) := by
+      linarith only [e,el,mul_nonneg (by linarith [ht.1,bl.2] : 0 ≤ t-leftArc t/2)
+        (by linarith : 0 ≤ 1/8-t/4)]
+    have h2 : (leftArc t + (66-6*t))^2 ≤ (rightArc t + (66-6*t))^2 := by
+      linarith only [right_id t (leftArc t),right_id t (rightArc t),er,h1]
+    by_contra! hn
+    have hnz : rightArc t < leftArc t := by linarith
+    nlinarith only [h2,mul_pos (sub_pos.mpr hnz) (show 0 < leftArc t+rightArc t+2*(66-6*t) by linarith [ht.2,bl.1,br.1])]
+  · intro h
+    have h1 : rightArc t ≤ P t (rightArc t/4) := by
+      linarith only [f,er,mul_nonpos_of_nonneg_of_nonpos
+        (by linarith [ht.1,br.2] : 0 ≤ t-rightArc t/2) (by linarith : 1/8-t/4 ≤ 0)]
+    have h2 : (rightArc t + (62+2*t))^2 ≤ (leftArc t + (62+2*t))^2 := by
+      linarith only [left_id t (leftArc t),left_id t (rightArc t),el,h1]
+    by_contra! hn
+    have hnz : leftArc t < rightArc t := by linarith
+    nlinarith only [h2,mul_pos (sub_pos.mpr hnz) (show 0 < leftArc t+rightArc t+2*(62+2*t) by linarith [ht.1,bl.1,br.1])]
+
+lemma coord (hs : s ∈ strip) : 4*s-2 ∈ Ioo (7/16:ℝ) (9/16) :=
+  ⟨by linarith [hs.1],by linarith [hs.2]⟩
+
+theorem band (hs : s ∈ strip) :
+    lower s < upper s ∧ ∀ y, (s,y) ∈ region ↔ y ∈ Icc (lower s) (upper s) := by
+  obtain ⟨_,_,_,_,hlt,h⟩ := endpoint_form (coord hs)
+  rw [show 1/2+(4*s-2)/4 = s by ring] at h
+  exact ⟨hlt,h⟩
+
+theorem on_boundary (hs : s ∈ strip) : (s,lower s) ∈ frontier region := by
+  obtain ⟨hl,h⟩ := band hs
+  have hm : (s,lower s) ∈ region := (h _).2 ⟨le_rfl,hl.le⟩
+  refine ⟨subset_closure hm,?_⟩
+  intro hi
+  obtain ⟨ε,hε,hb⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hi)
+  have he : (s,lower s-ε/2) ∈ Metric.ball (s,lower s) ε := by
+    rw [Metric.mem_ball,Prod.dist_eq,dist_self,Real.dist_eq]
+    exact max_lt hε (abs_lt.mpr ⟨by linarith,by linarith⟩)
+  linarith only [((h _).1 (hb he)).1,hε]
+
+theorem in_band (hs : s ∈ strip) (hy : y ∈ Ioo (lower s) (upper s)) :
+    (s,y) ∈ interior region := by
+  have hc : Continuous lower := by unfold lower leftArc rightArc; fun_prop
+  have hd : Continuous upper := by unfold upper apex P; fun_prop
+  have hopen : IsOpen {z : ℝ × ℝ | z.1 ∈ strip ∧ lower z.1 < z.2 ∧ z.2 < upper z.1} :=
+    (isOpen_Ioo.preimage continuous_fst).inter
+      ((isOpen_lt (hc.comp continuous_fst) continuous_snd).inter
+        (isOpen_lt continuous_snd (hd.comp continuous_fst)))
+  apply mem_interior_iff_mem_nhds.mpr
+  refine mem_of_superset (hopen.mem_nhds (show s ∈ strip ∧ lower s < y ∧ y < upper s
+      from ⟨hs,hy.1,hy.2⟩)) ?_
+  rintro ⟨u,v⟩ ⟨hu,hv,hw⟩
+  exact ((band hu).2 v).mpr ⟨hv.le,hw.le⟩
+
+def slopeL : ℝ := (288/(2*Real.sqrt 4003)-2)*4
+def slopeR : ℝ := (-736/(2*Real.sqrt 4003)+6)*4
+
+lemma left_tangent : HasDerivAt leftArc (288/(2*Real.sqrt 4003)-2) (1/2) := by
+  have d := hasDerivAt_id' (1/2:ℝ)
+  have hl := (((d.const_mul 252).const_add 3868).add ((d.pow 2).const_mul 36)).sqrt
+    (by norm_num)
+  convert hl.sub ((d.const_mul 2).const_add 62) using 1; norm_num [leftArc]
+
+lemma right_tangent : HasDerivAt rightArc (-736/(2*Real.sqrt 4003)+6) (1/2) := by
+  have d := hasDerivAt_id' (1/2:ℝ)
+  have hr := (((d.const_mul 772).const_sub 4380).add ((d.pow 2).const_mul 36)).sqrt
+    (by norm_num)
+  convert hr.sub ((d.const_mul 6).const_sub 66) using 1; norm_num [rightArc]
+
+lemma corner_value : lower (5/8) = height := by
+  norm_num [lower,leftArc,rightArc,height]
+
+lemma slopes_differ : slopeR < slopeL := by
+  have hs := Real.sq_sqrt (by norm_num : 0 ≤ (4003:ℝ))
+  have hp : 0 < Real.sqrt 4003 := by positivity
+  have h : Real.sqrt 4003 < 64 := by nlinarith
+  unfold slopeL slopeR
+  field_simp
+  apply (div_lt_div_iff_of_pos_right (by positivity : 0 < 2*Real.sqrt 4003)).mpr
+  linarith
+
+theorem tangents :
+    HasDerivWithinAt lower slopeL (Iio (5/8)) (5/8) ∧
+    HasDerivWithinAt lower slopeR (Ioi (5/8)) (5/8) := by
+  have d := ((hasDerivAt_id' (5/8:ℝ)).const_mul 4).sub_const 2
+  have h₁ := left_tangent
+  have h₂ := right_tangent
+  rw [show (1:ℝ)/2 = 4*(5/8)-2 by norm_num] at h₁ h₂
+  have hstrip : strip ∈ 𝓝 (5/8:ℝ) := Ioo_mem_nhds (by norm_num) (by norm_num)
+  constructor
+  · have hl : HasDerivAt (fun s => leftArc (4*s-2)) slopeL (5/8) := by
+      simpa only [slopeL,Function.comp_def,mul_one] using h₁.comp (5/8:ℝ) d
+    apply hl.hasDerivWithinAt.congr_of_eventuallyEq
+    · filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds hstrip] with s hs he
+      exact min_eq_left ((switch (coord he)).1 (by linarith [show s < 5/8 from hs]))
+    · norm_num [lower,leftArc,rightArc]
+  · have hr : HasDerivAt (fun s => rightArc (4*s-2)) slopeR (5/8) := by
+      simpa only [slopeR,Function.comp_def,mul_one] using h₂.comp (5/8:ℝ) d
+    apply hr.hasDerivWithinAt.congr_of_eventuallyEq
+    · filter_upwards [self_mem_nhdsWithin,mem_nhdsWithin_of_mem_nhds hstrip] with s hs he
+      exact min_eq_right ((switch (coord he)).2 (by linarith [show 5/8 < s from hs]))
+    · norm_num [lower,leftArc,rightArc]
+
+theorem kink : ¬ DifferentiableAt ℝ lower (5/8) := by
+  intro h
+  have hl := (uniqueDiffWithinAt_Iio (5/8:ℝ)).eq_deriv _ tangents.1
+    h.hasDerivAt.hasDerivWithinAt
+  have hr := (uniqueDiffWithinAt_Ioi (5/8:ℝ)).eq_deriv _ tangents.2
+    h.hasDerivAt.hasDerivWithinAt
+  exact slopes_differ.ne (hr.trans hl.symm)
+
+open Kind
+
+theorem corner_exclusion (A : Set Kind) :
+    (extinction A x,extinction A Kind.y) ≠ ((5/8:ℝ),height) := by
+  intro e
+  have h := forbidden_strip A
+  obtain ⟨hx,hy⟩ := Prod.mk.inj e
+  rw [hx,hy] at h
+  have hs := Real.sq_sqrt (by norm_num : 0 ≤ (4003:ℝ))
+  have hp := Real.sqrt_nonneg 4003
+  have ht : 0 < height ∧ height < 1/2 := by unfold height; constructor <;> nlinarith
+  exact h ⟨by linarith [ht.2], by linarith [ht.1]⟩
+
+theorem counterexample :
+    (∀ i j, Relation.ReflTransGen Edge i j) ∧
+    ((5/8:ℝ),height) ∈ region ∧ ((5/8:ℝ),height) ∈ frontier region ∧
+    lower (5/8) = height ∧ ¬ DifferentiableAt ℝ lower (5/8) ∧
+    (∀ s ∈ strip, (s,lower s) ∈ frontier region ∧ lower s < upper s ∧
+      ∀ y ∈ Ioo (lower s) (upper s), (s,y) ∈ interior region) ∧
+    ∀ A : Set Kind, (extinction A x,extinction A Kind.y) ≠ ((5/8:ℝ),height) := by
+  refine ⟨irreducible,corner_is_projected,?_,corner_value,kink,?_,corner_exclusion⟩
+  · rw [← corner_value]
+    exact on_boundary (by norm_num [strip])
+  · exact fun _ h => ⟨on_boundary h,(band h).1,fun _ hy => in_band h hy⟩
+
+#print axioms band
+#print axioms tangents
+#print axioms slopes_differ
+#print axioms counterexample
+end B02
+end
+
+noncomputable section
+open Set Filter Topology
+namespace B02
+open Kind
+
+def colour (A : Set Kind) := (flag A false,flag A true)
+def marked (A : Set Kind) := (extinction A x,extinction A y)
+
+lemma base_reduction (A : Set Kind) :
+    let Y := extinction A y
+    let z := Y/4 + 3*flag A false/4
+    let w := Y/4 + 3*flag A true/4
+    extinction A x = xBase z w ∧ Y = P (z+w) z ∧ Y = yBase (extinction A x) z w := by
+  have hx := congrFun (extinction_fixed A) x
+  have hy := congrFun (extinction_fixed A) y
+  simp only [G,extinction_tail,show b 0 = 3/4 by norm_num [b]] at hx hy
+  unfold xBase at hx
+  unfold yBase at hy
+  dsimp only [xBase,yBase,P]
+  refine ⟨by linarith only [hx],?_,by linarith only [hy]⟩
+  linear_combination hy + hx/8
+
+lemma base_unique {s t u v : ℝ} (hs : s ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1)
+    (hu : u = 0 ∨ u = 1) (hv : v = 0 ∨ v = 1)
+    (h₁ : s = yBase (xBase (s/4+3*u/4) (s/4+3*v/4)) (s/4+3*u/4) (s/4+3*v/4))
+    (h₂ : t = yBase (xBase (t/4+3*u/4) (t/4+3*v/4)) (t/4+3*u/4) (t/4+3*v/4)) :
+    s = t := by
+  have hu' : u ≤ 1 := hu.elim (by rintro rfl; norm_num) le_of_eq
+  have hv' : v ≤ 1 := hv.elim (by rintro rfl; norm_num) le_of_eq
+  let D := 1/64+1/32 + ((s/4+3*v/4)+(t/4+3*v/4))/16 +
+      (3/32)*((s/4+3*v/4)+(t/4+3*u/4))
+  have hl : D < 1 := by dsimp [D]; linarith [hs.2,ht.2]
+  have he : (s-t)*(1-D)=0 := by
+    unfold yBase xBase at h₁ h₂
+    dsimp [D]
+    linear_combination h₁ - h₂
+  exact sub_eq_zero.mp ((mul_eq_zero.mp he).resolve_right (sub_pos.mpr hl).ne')
+
+theorem same_flags {A B : Set Kind} (h : colour A = colour B) : extinction A = extinction B := by
+  have h' (c : Bool) : flag A c = flag B c := by
+    cases c
+    · exact (Prod.mk.inj h).1
+    · exact (Prod.mk.inj h).2
+  obtain ⟨xa,_,ya⟩ := base_reduction A
+  obtain ⟨xb,_,yb⟩ := base_reduction B
+  rw [h' false,h' true] at xa ya
+  rw [xa] at ya
+  rw [xb] at yb
+  have hy := base_unique (extinction_cube A y) (extinction_cube B y)
+    (flag_binary B false) (flag_binary B true) ya yb
+  funext i
+  cases i with
+  | x => rw [xa,xb,hy]
+  | y => exact hy
+  | lane c n => rw [extinction_tail,extinction_tail,hy,h' c]
+
+private lemma swap_impossible (s : ℝ)
+    (h : P (s/4+(s/4+3/4)) (s/4) = P ((s/4+3/4)+s/4) (s/4+3/4)) (hs : 0 ≤ s) :
+    False := by
+  unfold P at h
+  linarith
+
+theorem four_classes (A B : Set Kind) : marked A = marked B ↔ colour A = colour B := by
+  constructor
+  · intro h
+    obtain ⟨hx,hy⟩ := Prod.mk.inj h
+    have u := extinction_lines A
+    have v := extinction_lines B
+    rw [hx,hy] at u
+    have hf : flag A false + flag A true = flag B false + flag B true := by linarith
+    have p := (base_reduction A).2.1
+    have q := (base_reduction B).2.1
+    rw [hy] at p
+    have h' := p.symm.trans q
+    have hs := (extinction_cube B y).1
+    have bad : P (extinction B y/4+(extinction B y/4+3/4)) (extinction B y/4) ≠
+        P ((extinction B y/4+3/4)+extinction B y/4) (extinction B y/4+3/4) :=
+      fun e => swap_impossible _ e hs
+    unfold colour
+    rcases flag_binary A false with a|a <;> rcases flag_binary A true with b|b <;>
+      rcases flag_binary B false with c|c <;> rcases flag_binary B true with d|d <;>
+      norm_num [a,b,c,d] at hf h' ⊢ <;> first | exact bad h' | exact bad.symm h'
+  · intro h
+    unfold marked
+    rw [same_flags h]
+
+theorem colours_realized (u v : ℝ) (hu : u = 0 ∨ u = 1) (hv : v = 0 ∨ v = 1) :
+    ∃ A : Set Kind, colour A = (u,v) := by
+  let f : Bool → ℝ := fun c => if c then v else u
+  let A : Set Kind := {j | ∃ c n, j = lane c n ∧ f c = 0}
+  have e (c : Bool) : flag A c = f c := by
+    have hc : f c = 0 ∨ f c = 1 := by cases c; exact hu; exact hv
+    have hh (n : ℕ) : lane c n ∈ A ↔ f c = 0 := by cases c <;> simp [A]
+    unfold flag
+    rcases hc with h | h
+    · rw [if_neg (show ¬ Quiet A c from fun ⟨n,hn⟩ => hn n le_rfl ((hh n).mpr h)),h]
+    · have he : Quiet A c := ⟨0, fun n _ he => zero_ne_one ((hh n).mp he |>.symm.trans h)⟩
+      rw [if_pos he,h]
+  exact ⟨A,Prod.ext (e false) (e true)⟩
+
+#print axioms same_flags
+#print axioms four_classes
+#print axioms colours_realized
 end B02
 end

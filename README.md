@@ -48,6 +48,7 @@ git clone --depth 1 --branch v4.19.0 \
   https://github.com/leanprover-community/mathlib4.git ../mathlib-open-problems
 cd ../mathlib-open-problems
 lake env lean --run Cache/Main.lean get Mathlib/Tactic.lean \
+  Mathlib/Analysis/SpecialFunctions/Sqrt.lean \
   Mathlib/Analysis/SpecialFunctions/Pow/Real.lean \
   Mathlib/Topology/Order/Compact.lean \
   Mathlib/MeasureTheory/Integral/Bochner/Basic.lean \
@@ -76,7 +77,7 @@ To build a PDF from its LaTeX source, run
 ## Verification scope
 
 - **B01** checks supporting lemmas and exact finite calculations. The written proof connects these to the infinite branching process.
-- **B02** checks the infinite recurrence, the exact local projection, and the algebra of the branch crossing. The written proof gives the tangent and extinction arguments.
+- **B02** checks the offspring law, irreducibility, infinite projection, distinct tangents, and exclusion of every target set by two monotone limits of finite avoidance probabilities. [Lean output](B02/Verification_Rerun.txt)
 - **E01** checks abstract trip-count and timing lemmas. The written proof supplies the probabilistic and model-specific arguments.
 
 - **FTW** checks the uniformised queue, mixed equilibrium, the two published cases, a complete position-three [sign test](FTW/classify.py) and counterexamples for every m ≥ 3. [Lean output](FTW/Verification_Rerun.txt)

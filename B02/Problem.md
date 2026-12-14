@@ -9,3 +9,8 @@ The conjecture is proposed for irreducible countable-type multitype Galton–Wat
 ## Result
 
 The [proof](Proof.tex) gives a corner at (5/8, √4003−63) on the true level-zero projection. Its two boundary branches have different tangents. Every extinction vector has binary limiting coordinates along the two phases, while every lift of the corner has a sum of phase limits strictly between zero and one.
+
+The strengthened exclusion is an open strip around the corner. Exactly
+four extinction vectors occur, with distinct projected points. The
+formalisation now includes the one-sided derivatives and both monotone
+limits of finite-window avoidance probabilities.

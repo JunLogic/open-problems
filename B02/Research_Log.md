@@ -49,3 +49,27 @@ on the sets of levels visited. Consequently `extinction_lines` and
 `forbidden_strip` exclude the entire open strip 1/2 < x−y/8 < 11/16.
 The probabilistic meaning of the finite products via independent broods
 is the standard PGF interpretation. No Ulam–Harris sample space is built.
+
+## 2026-12-15 · Geometric completion and four classes
+
+The new `band`, `on_boundary`, `in_band`, `tangents`, `slopes_differ`
+and `kink` theorems use the actual planar projection. The open interval
+39/64 < x < 41/64 contains the corner. Both implicit endpoints were
+independently solved as square roots of quadratics. Differentiating
+them in the original x coordinate gives the unequal slopes, and
+`counterexample` combines the frontier, open interior band, failure of
+differentiability and exclusion for every A. `same_flags`, `four_classes`
+and `colours_realized` check that the boundedness flags classify the
+vectors and their projections, with all four pairs attained. No path
+coupling, finite truncation or numerical tangent is a hypothesis of the
+formal conclusion. The earlier scope notes describe the 2 December version.
+
+The source check again used §2 and §5 of arXiv:1805.07634. Further
+searches by authors, projection, corner, non-differentiability and
+extinction vectors found no earlier resolution beyond this repository's
+existing example. Priority is unconfirmed. This work strengthens and
+formalises that existing result. The plotted finite curves are numerical
+illustrations. The PDF also gives the separate pathwise argument.
+
+Rebuild with `python3 verify.py B02`. The derivative argument uses
+`Mathlib.Analysis.SpecialFunctions.Sqrt` in mathlib v4.19.0.
