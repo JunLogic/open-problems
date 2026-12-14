@@ -791,3 +791,337 @@ theorem counterexample : ¬ Paradox 3 (1/5) (24/25) 1 := by
 #print axioms counterexample
 end Three
 end Feedback
+
+noncomputable section
+open Set Filter Topology
+
+namespace Feedback.Three
+
+/-! Complete test at m=3. The following coefficient polynomials in the
+arrival rate a and failure probability r come from the six vertical
+differences U(i,j)=W(i,j+1)-W(i,j). They are certified below by a
+linear combination of the actual queue equations. -/
+set_option maxHeartbeats 4000000
+
+def n0 (a r : ℝ) : ℝ :=
+  a^3*r^2 + a^2*(-r^3 + 2*r^2 + r) + a*(-2*r^4 + r^2 - r + 2) + r^7 - r^4 - r^3 + 1
+
+def n1 (a r : ℝ) : ℝ :=
+  a^2*(-3*r^2 + 3*r) + a*(r^4 + r^3 - 5*r^2 - 3*r + 6) + r^5 + 3*r^4 - 3*r^3 - 4*r^2 + 3
+
+def n2 (a r : ℝ) : ℝ :=
+  a*(3*r^2 - 8*r + 5) + 2*r^3 - r^2 - 4*r + 3
+
+def d0 (a r : ℝ) : ℝ :=
+  a^3*(1 - r^4) + a^2*(r^5 - 3*r^4 - r + 3) + a*(2*r^6 + r^5 - 3*r^4 - 2*r^2 - r + 3) - r^9 + r^7 + r^6 + r^5 - r^4 - r^3 - r^2 + 1
+
+def d1 (a r : ℝ) : ℝ :=
+  3*a^3 + a^2*(2*r^4 - r^3 - r^2 - 3*r + 9) + a*(-r^6 + 4*r^4 + r^3 - 9*r^2 - 4*r + 9) - 3*r^6 + 3*r^5 + 6*r^4 - 3*r^3 - 6*r^2 + 3
+
+def d2 (a r : ℝ) : ℝ :=
+  3*a^3 + a^2*(r^3 - r^2 - 3*r + 9) + a*(-2*r^4 + 7*r^3 - 8*r^2 - 6*r + 9) - 2*r^5 + 4*r^4 + 3*r^3 - 7*r^2 - r + 3
+
+def d3 (a r : ℝ) : ℝ :=
+  a^3 + a^2*(3 - r) + a*(3 - 3*r) + r^3 - r^2 - r + 1
+
+def N (a r b : ℝ) : ℝ := n0 a r + b * n1 a r + b^2 * n2 a r
+def D (a r b : ℝ) : ℝ := d0 a r + b * d1 a r + b^2 * d2 a r + b^3 * d3 a r
+
+def criterion (a r : ℝ) : ℝ := n0 a r * d1 a r - n1 a r * d0 a r
+
+def C1 (a r : ℝ) : ℝ := n0 a r * d2 a r - n2 a r * d0 a r
+def C2 (a r : ℝ) : ℝ := n1 a r * d2 a r - n2 a r * d1 a r
+variable {a r b c q p t μ : ℝ}
+
+private lemma n0_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < n0 a r := by
+  rw [show n0 a r =
+    (1 - r)^2 + 2*r*(1 - r)^2 + 3*r^2*(1 - r)^2 + 3*r^3*(1 - r)^2 +
+    2*r^4*(1 - r)^2 + r^5*(1 - r)^2 + 2*a*(1 - r) + a*r*(1 - r) +
+    2*a*r^2*(1 - r) + 2*a*r^3*(1 - r) + a^2*r + 2*a^2*r^2*(1 - r) +
+    a^2*r^3 + a^3*r^2 by
+      unfold n0
+      ring]
+  positivity
+
+private lemma n1_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < n1 a r := by
+  rw [show n1 a r =
+    3*(1 - r)^2 + 6*r*(1 - r)^2 + 5*r^2*(1 - r)^2 + r^3*(1 - r)^2 +
+    6*a*(1 - r) + 3*a*r*(1 - r)^2 + a*r^2*(1 - r)^2 + 3*a^2*r*(1 - r) by
+      unfold n1
+      ring]
+  positivity
+
+private lemma n2_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < n2 a r := by
+  rw [show n2 a r =
+    3*(1 - r)^2 + 2*r*(1 - r)^2 + 5*a*(1 - r)^2 + 2*a*r*(1 - r) by
+      unfold n2
+      ring]
+  positivity
+
+private lemma d0_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < d0 a r := by
+  rw [show d0 a r =
+    (1 - r)^3 + 3*r*(1 - r)^3 + 5*r^2*(1 - r)^3 + 6*r^3*(1 - r)^3 +
+    5*r^4*(1 - r)^3 + 3*r^5*(1 - r)^3 + r^6*(1 - r)^3 + 3*a*(1 - r)^2 +
+    5*a*r*(1 - r)^2 + 5*a*r^2*(1 - r)^2 + 5*a*r^3*(1 - r)^2 + 2*a*r^4*(1 - r)^2 +
+    3*a^2*(1 - r) + 2*a^2*r*(1 - r) + 2*a^2*r^2*(1 - r) + 2*a^2*r^3*(1 - r)^2 +
+    a^2*r^4*(1 - r) + a^3*(1 - r) + a^3*r*(1 - r) + a^3*r^2*(1 - r) +
+    a^3*r^3*(1 - r) by
+      unfold d0
+      ring]
+  positivity
+
+private lemma d1_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < d1 a r := by
+  rw [show d1 a r =
+    3*(1 - r)^2 + 6*r*(1 - r)^3 + 9*r^2*(1 - r)^3 + 6*r^3*(1 - r)^3 +
+    3*r^4*(1 - r)^2 + 9*a*(1 - r) + 5*a*r*(1 - r)^3 + 6*a*r^2*(1 - r)^3 +
+    4*a*r^3*(1 - r)^3 + 3*a*r^4*(1 - r)^2 + 9*a^2*(1 - r) + 6*a^2*r*(1 - r) +
+    5*a^2*r^2*(1 - r) + 4*a^2*r^3 + 2*a^2*r^4 + 3*a^3 by
+      unfold d1
+      ring]
+  positivity
+
+private lemma d2_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < d2 a r := by
+  rw [show d2 a r =
+    3*(1 - r)^2 + 5*r*(1 - r)^3 + 5*r^2*(1 - r)^3 + 3*r^3*(1 - r)^2 +
+    9*a*(1 - r) + 3*a*r*(1 - r)^3 + a*r^2*(1 - r)^2 + 9*a^2*(1 - r) +
+    6*a^2*r*(1 - r) + 5*a^2*r^2 + a^2*r^3 + 3*a^3 by
+      unfold d2
+      ring]
+  positivity
+
+private lemma d3_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < d3 a r := by
+  rw [show d3 a r =
+    (1 - r)^2 + r*(1 - r)^2 + 3*a*(1 - r) + 3*a^2*(1 - r) +
+    2*a^2*r + a^3 by
+      unfold d3
+      ring]
+  positivity
+
+private lemma C1_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < C1 a r := by
+  rw [show C1 a r =
+    3*r*(1 - r)^4 + 9*r^2*(1 - r)^4 + 15*r^3*(1 - r)^4 + 18*r^4*(1 - r)^4 +
+    15*r^5*(1 - r)^4 + 9*r^6*(1 - r)^4 + 3*r^7*(1 - r)^4 + a*(1 - r)^3 +
+    15*a*r*(1 - r)^3 + 31*a*r^2*(1 - r)^3 + 41*a*r^3*(1 - r)^3 + 41*a*r^4*(1 - r)^3 +
+    21*a*r^5*(1 - r)^3 + 3*a*r^6*(1 - r)^4 + a*r^7*(1 - r)^4 + 3*a^2*(1 - r)^2 +
+    29*a^2*r*(1 - r)^2 + 50*a^2*r^2*(1 - r)^2 + 47*a^2*r^3*(1 - r)^2 + 23*a^2*r^4*(1 - r)^3 +
+    20*a^2*r^5*(1 - r)^3 + 16*a^2*r^6*(1 - r)^2 + a^2*r^7*(1 - r)^2 + a^2*r^8*(1 - r)^2 +
+    3*a^3*(1 - r) + 30*a^3*r*(1 - r) + 39*a^3*r^2*(1 - r)^2 + 46*a^3*r^3*(1 - r)^2 +
+    38*a^3*r^4*(1 - r)^2 + 27*a^3*r^5*(1 - r) + a^4 + 14*a^4*r*(1 - r) +
+    38*a^4*r^2*(1 - r) + 16*a^4*r^3*(1 - r) + 9*a^4*r^4 + 2*a^4*r^5 +
+    3*a^5*r + 15*a^5*r^2*(1 - r) + 9*a^5*r^3*(1 - r) + 8*a^5*r^4 +
+    a^5*r^5 + 3*a^6*r^2 by
+      unfold C1 n0 d2 n2 d0
+      ring]
+  positivity
+
+private lemma C2_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) : 0 < C2 a r := by
+  rw [show C2 a r =
+    9*r*(1 - r)^4 + 24*r^2*(1 - r)^4 + 25*r^3*(1 - r)^4 + 8*r^4*(1 - r)^5 +
+    4*r^5*(1 - r)^5 + 2*r^6*(1 - r)^4 + 3*a*(1 - r)^3 + 48*a*r*(1 - r)^3 +
+    62*a*r^2*(1 - r)^3 + 16*a*r^3*(1 - r)^4 + 4*a*r^4*(1 - r)^5 + 3*a*r^5*(1 - r)^4 +
+    a*r^6*(1 - r)^3 + 9*a^2*(1 - r)^2 + 92*a^2*r*(1 - r)^3 + 127*a^2*r^2*(1 - r)^3 +
+    93*a^2*r^3*(1 - r)^3 + 80*a^2*r^4*(1 - r)^2 + 5*a^2*r^5*(1 - r)^2 + 2*a^2*r^6*(1 - r)^2 +
+    9*a^3*(1 - r) + 90*a^3*r*(1 - r)^2 + 38*a^3*r^2*(1 - r)^2 + 4*a^3*r^3*(1 - r) +
+    13*a^3*r^4*(1 - r)^2 + 12*a^3*r^5*(1 - r)^2 + 11*a^3*r^6*(1 - r) + 3*a^4*(1 - r) +
+    45*a^4*r*(1 - r)^2 + 30*a^4*r^2*(1 - r)^2 + 24*a^4*r^3*(1 - r) + 3*a^4*r^4*(1 - r) +
+    9*a^5*r*(1 - r) by
+      unfold C2 n1 d2 n2 d1
+      ring]
+  positivity
+
+private lemma eliminate (a r b x y z u v w : ℝ)
+    (e₁ : (1+a)*x - a*y - r^2*x - r*a*z = r)
+    (e₂ : (1+a)*y - b*u - r^2*z - r*b*w = r)
+    (e₃ : (1+a)*z - b*v - (1-r)*x - r*y = 0)
+    (e₄ : (1+b)*u - r^2*w = r)
+    (e₅ : (1+b)*v - (1-r)*y - r*u = 0)
+    (e₆ : (1+b)*w - (1-r)*z - r*v = 0) :
+    D a r b * w = r * N a r b := by
+  unfold D N n0 n1 n2 d0 d1 d2 d3
+  linear_combination
+    (a*r^2 - 2*a*r + a + b^2*(a*r^2 - 2*a*r + a + r^2 - 2*r + 1) + b*(2*a*r^2 - 4*a*r + 2*a + r^5 - 2*r^4 + r^3 + 2*r^2 - 4*r + 2) + r^5 - 2*r^4 + r^3 + r^2 - 2*r + 1) * e₁ +
+    (-a^2*r^2 + a^2*r + a*r^3 - 3*a*r^2 + a*r + a + b^2*(a*r^2 - 3*a*r + 2*a + r^3 - r^2 - r + 1) + b*(-a^2*r^2 + a^2*r + a*r^3 - 2*a*r^2 - 2*a*r + 3*a + 2*r^4 - r^3 - 3*r^2 + r + 1) + 2*r^4 - 2*r^3 - 2*r^2 + 2*r) * e₂ +
+    (-a^2*r + a^2 - a*r^4 + 2*a*r^3 - a*r^2 - 2*a*r + 2*a + b^2*(-a^2*r + a^2 + a*r^3 - a*r^2 - 2*a*r + 2*a + r^3 - r^2 - r + 1) + b*(-2*a^2*r + 2*a^2 - a*r^4 + 3*a*r^3 - 2*a*r^2 - 4*a*r + 4*a + r^6 - r^5 - r^4 + 3*r^3 - 2*r^2 - 2*r + 2) + r^6 - r^5 - r^4 + 2*r^3 - r^2 - r + 1) * e₃ +
+    (a^3*r^2 - a^2*r^3 + 3*a^2*r^2 - 2*a*r^4 - a*r^3 + 3*a*r^2 + b^2*(a*r^2 - 3*a*r + 2*a + r^3 - r^2 - r + 1) + b*(-2*a^2*r^2 + 2*a^2*r + a*r^4 - 5*a*r^2 + 3*a*r + a + 3*r^4 - 3*r^3 - 3*r^2 + 3*r) + r^7 - r^5 - r^4 + r^2) * e₄ +
+    (a^3*r - a^2*r^2 + 3*a^2*r - 2*a*r^3 - a*r^2 + 3*a*r + b^2*(-a^2*r + a^2 + a*r^3 - a*r^2 - 2*a*r + 2*a + r^3 - r^2 - r + 1) + b*(a^3*r - a^2*r^2 + 2*a^2*r + a^2 - a*r^3 - 2*a*r^2 + a*r + 2*a + r^6 - r^4 - r^2 + 1) + r^6 - r^4 - r^3 + r) * e₅ +
+    (a^3 - a^2*r + 3*a^2 - 2*a*r^2 - a*r + 3*a + b^2*(a^3 - a^2*r + 3*a^2 + a*r^3 - 3*a*r^2 - a*r + 3*a + r^4 - 2*r^2 + 1) + b*(2*a^3 - 2*a^2*r + 6*a^2 + a*r^3 - 5*a*r^2 - 2*a*r + 6*a + r^5 + r^4 - r^3 - 3*r^2 + 2) + r^5 - r^3 - r^2 + 1) * e₆
+
+private lemma final_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) :
+    0 < criterion a r + a * C1 a r := by
+  rw [show criterion a r + a * C1 a r =
+    r^2*(1 - r)^4 + 4*r^3*(1 - r)^4 + 9*r^4*(1 - r)^4 + 14*r^5*(1 - r)^4 +
+    16*r^6*(1 - r)^4 + 14*r^7*(1 - r)^4 + 9*r^8*(1 - r)^4 + 4*r^9*(1 - r)^4 +
+    r^10*(1 - r)^4 + 2*a*r*(1 - r)^3 + 14*a*r^2*(1 - r)^3 + 32*a*r^3*(1 - r)^3 +
+    44*a*r^4*(1 - r)^3 + 38*a*r^5*(1 - r)^3 + 19*a*r^6*(1 - r)^3 + 4*a*r^7*(1 - r)^4 +
+    2*a*r^8*(1 - r)^4 + a*r^9*(1 - r)^3 + a^2*(1 - r)^2 + 12*a^2*r*(1 - r)^2 +
+    51*a^2*r^2*(1 - r)^2 + 64*a^2*r^3*(1 - r)^2 + 37*a^2*r^4*(1 - r)^3 + 37*a^2*r^5*(1 - r)^3 +
+    23*a^2*r^6*(1 - r)^3 + 19*a^2*r^7*(1 - r)^2 + 3*a^3*(1-r) + 26*a^3*r*(1-r) +
+    76*a^3*r^2*(1 - r)^2 + 93*a^3*r^3*(1 - r)^2 + 63*a^3*r^4*(1 - r)^2 + 40*a^3*r^5*(1 - r)^2 +
+    31*a^3*r^6*(1-r) + 2*a^3*r^7*(1 - r)^2 + a^3*r^8*(1 - r)^2 + 3*a^4 +
+    27*a^4*r*(1-r) + 80*a^4*r^2*(1-r) + 24*a^4*r^3*(1 - r)^2 + 23*a^4*r^4*(1-r) +
+    4*a^4*r^5 + 3*a^4*r^6 + 2*a^4*r^7 + a^5 +
+    14*a^5*r + 42*a^5*r^2*(1-r) + 14*a^5*r^3*(1-r) + 6*a^5*r^4 +
+    4*a^5*r^5*(1-r) + 3*a^5*r^6 + 3*a^6*r + 18*a^6*r^2*(1-r) +
+    12*a^6*r^3*(1-r) + 11*a^6*r^4 + a^6*r^5 + 3*a^7*r^2 by
+      unfold criterion C1 n0 d1 n1 d0 d2 n2
+      ring]
+  positivity
+
+
+private lemma D_pos (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r) (hb : 0 ≤ b) :
+    0 < D a r b := by
+  have := d0_pos ha hr hr'
+  have := d1_pos ha hr hr'
+  have := d2_pos ha hr hr'
+  have := d3_pos ha hr hr'
+  unfold D
+  positivity
+
+theorem gap_formula (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:ℝ) 1) :
+    gap 3 a q p = 1 + (1-q)^2 * (N a (1-q) (a*p) / D a (1-q) (a*p)) := by
+  let w := W 3 a q p
+  let r := 1-q
+  have H := W_rows (show Rates a q p from ⟨ha.le,hq.1,hq.2.le,hp⟩) 3
+  have h11 := H 1 1 (by decide) (by decide) (by decide)
+  have h12 := H 1 2 (by decide) (by decide) (by decide)
+  have h22 := H 2 2 (by decide) (by decide) (by decide)
+  have h13 := H 1 3 (by decide) (by decide) (by decide)
+  have h23 := H 2 3 (by decide) (by decide) (by decide)
+  have h33 := H 3 3 (by decide) (by decide) (by decide)
+  have h14 := H 1 4 (by decide) (by decide) (by decide)
+  have h24 := H 2 4 (by decide) (by decide) (by decide)
+  have h34 := H 3 4 (by decide) (by decide) (by decide)
+  have h44 := H 4 4 (by decide) (by decide) (by decide)
+  norm_num [rate,service] at h11 h12 h22 h13 h23 h33 h14 h24 h34 h44
+  have e : D a r (a*p) * (w 3 4 - w 3 3) = r * N a r (a*p) := by
+    apply eliminate a r (a*p) (w 1 2-w 1 1) (w 1 3-w 1 2) (w 2 3-w 2 2)
+      (w 1 4-w 1 3) (w 2 4-w 2 3)
+    all_goals dsimp only [w,r]
+    · linear_combination h12 - h11 + (1-q)*h22
+    · linear_combination h13 - h12 + (1-q)*h33
+    · linear_combination h23 - h22
+    · linear_combination h14 - h13 + (1-q)*h44
+    · linear_combination h24 - h23
+    · linear_combination h34 - h33
+  have hd := D_pos ha (sub_pos.mpr hq.2) (by linarith [hq.1]) (mul_nonneg ha.le hp.1)
+  have hg : gap 3 a q p = 1 + r*(w 3 4-w 3 3) := by
+    dsimp [gap,r,w]
+    linear_combination h44
+  rw [hg, show w 3 4 - w 3 3 = r * N a r (a*p) / D a r (a*p) from
+    (eq_div_iff hd.ne').mpr ((mul_comm _ _).trans e)]
+  dsimp only [r]
+  ring
+
+/-- Signed secant numerator, with its factor c-b removed. -/
+def F (a r b c : ℝ) : ℝ :=
+  criterion a r + C1 a r * (b+c) + C2 a r * b*c +
+    d3 a r * (n0 a r * (b^2+b*c+c^2) + n1 a r * b*c*(b+c) + n2 a r * b^2*c^2)
+
+lemma secant_identity (a r b c : ℝ) :
+    N a r b * D a r c - N a r c * D a r b = (c-b) * F a r b c := by
+  unfold N D F criterion C1 C2
+  ring
+
+theorem signed_gap (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1)
+    (hp : p ∈ Icc (0:ℝ) 1) (ht : t ∈ Icc (0:ℝ) 1) (hpt : p < t) :
+    ∃ k : ℝ, 0 < k ∧ gap 3 a q p - gap 3 a q t = k * F a (1-q) (a*p) (a*t) := by
+  have hr := sub_pos.mpr hq.2
+  have hr' : 0 < 1-(1-q) := by linarith [hq.1]
+  have db := D_pos ha hr hr' (mul_nonneg ha.le hp.1)
+  have dc := D_pos ha hr hr' (mul_nonneg ha.le ht.1)
+  have hbc := sub_pos.mpr (mul_lt_mul_of_pos_left hpt ha)
+  refine ⟨(1-q)^2*(a*t-a*p)/(D a (1-q) (a*p)*D a (1-q) (a*t)), by positivity, ?_⟩
+  rw [gap_formula ha hq hp, gap_formula ha hq ht]
+  field_simp
+  linear_combination (1-q)^2 * secant_identity a (1-q) (a*p) (a*t)
+
+lemma F_strict (ha : 0 < a) (hr : 0 < r) (hr' : 0 < 1-r)
+    {u v : ℝ} (hb : 0 ≤ b) (hc : 0 ≤ c) (hu : b ≤ u) (hv : c ≤ v)
+    (hl : b+c < u+v) : F a r b c < F a r u v := by
+  have := n0_pos ha hr hr'
+  have := n1_pos ha hr hr'
+  have := n2_pos ha hr hr'
+  have := C1_pos ha hr hr'
+  have := C2_pos ha hr hr'
+  have := d3_pos ha hr hr'
+  have := hb.trans hu
+  have := hc.trans hv
+  unfold F
+  apply add_lt_add_of_lt_of_le
+  · apply add_lt_add_of_lt_of_le
+    · exact add_lt_add_left (mul_lt_mul_of_pos_left hl (C1_pos ha hr hr')) _
+    · gcongr
+  · gcongr
+
+/-- A negative test means an interior maximum, with strict increase before
+it and strict decrease after it. The endpoints are included by continuity. -/
+theorem turning_point (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1)
+    (hneg : criterion a (1-q) < 0) :
+    ∃ u ∈ Ioo (0:ℝ) 1, F a (1-q) (a*u) (a*u) = 0 ∧
+      StrictMonoOn (gap 3 a q) (Icc 0 u) ∧ StrictAntiOn (gap 3 a q) (Icc u 1) := by
+  have hr := sub_pos.mpr hq.2
+  have hr' : 0 < 1-(1-q) := by linarith [hq.1]
+  let f := fun u => F a (1-q) (a*u) (a*u)
+  have hc : ContinuousOn f (Icc (0:ℝ) 1) := by unfold f F; fun_prop
+  have h0 : f 0 < 0 := by simpa [f,F] using hneg
+  have h1 : 0 < f 1 := by
+    have he : 0 < F a (1-q) 0 a := by
+      have hm := mul_pos (d3_pos ha hr hr') (mul_pos (n0_pos ha hr hr') (pow_pos ha 2))
+      have hn := final_pos ha hr hr'
+      simp only [F, zero_add, zero_mul, mul_zero, add_zero, zero_pow (by decide : 2 ≠ 0)]
+      linarith only [hm,hn]
+    dsimp only [f]
+    rw [mul_one]
+    exact he.trans (F_strict ha hr hr' le_rfl ha.le ha.le le_rfl (by linarith))
+  obtain ⟨u,hu,hu0⟩ := intermediate_value_Icc zero_le_one hc (show (0:ℝ) ∈ Icc (f 0) (f 1)
+    from ⟨h0.le,h1.le⟩)
+  have hu' : u ∈ Ioo (0:ℝ) 1 := by
+    constructor
+    · exact lt_of_le_of_ne hu.1 (by rintro rfl; exact h0.ne hu0)
+    · exact lt_of_le_of_ne hu.2 (by rintro rfl; exact h1.ne hu0.symm)
+  refine ⟨u,hu',hu0,?_,?_⟩
+  · intro x hx y hy hxy
+    have hx' := mul_le_mul_of_nonneg_left hx.2 ha.le
+    have hy' := mul_le_mul_of_nonneg_left hy.2 ha.le
+    have hl := mul_lt_mul_of_pos_left hxy ha
+    have he := F_strict ha hr hr' (mul_nonneg ha.le hx.1) (mul_nonneg ha.le hy.1) hx' hy'
+      (by linarith only [hl,hy'])
+    rw [show F a (1-q) (a*u) (a*u) = 0 from hu0] at he
+    obtain ⟨k,hk,hg⟩ := signed_gap ha hq (show x ∈ Icc (0:ℝ) 1 from ⟨hx.1,hx.2.trans hu.2⟩)
+      ⟨hy.1,hy.2.trans hu.2⟩ hxy
+    exact sub_neg.mp (hg.trans_lt (mul_neg_of_pos_of_neg hk he))
+  · intro x hx y hy hxy
+    have hx' := mul_le_mul_of_nonneg_left hx.1 ha.le
+    have hy' := mul_le_mul_of_nonneg_left hy.1 ha.le
+    have hl := mul_lt_mul_of_pos_left hxy ha
+    have he := F_strict ha hr hr' (mul_nonneg ha.le hu.1) (mul_nonneg ha.le hu.1) hx' hy'
+      (by linarith only [hl,hx'])
+    rw [show F a (1-q) (a*u) (a*u) = 0 from hu0] at he
+    obtain ⟨k,hk,hg⟩ := signed_gap ha hq (show x ∈ Icc (0:ℝ) 1 from ⟨hu.1.trans hx.1,hx.2⟩)
+      ⟨hu.1.trans hy.1,hy.2⟩ hxy
+    exact sub_pos.mp (hg.symm ▸ mul_pos hk he)
+
+/-- A necessary and sufficient test, for every choice of queue parameters. -/
+theorem classification (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hμ : 0 < μ) :
+    Paradox 3 a q μ ↔ 0 ≤ criterion a (1-q) := by
+  rw [paradox_iff (by decide) ha hq hμ]
+  constructor
+  · intro h
+    by_contra! hn
+    obtain ⟨u,hu,_,hi,_⟩ := turning_point ha hq hn
+    obtain ⟨x,hx,hxu⟩ := exists_between hu.1
+    exact (h ⟨hx,hxu.trans hu.2⟩ hu hxu).asymm (hi ⟨hx.le,hxu.le⟩ ⟨hu.1.le,le_rfl⟩ hxu)
+  · intro h x hx y hy hxy
+    have hs := F_strict ha (sub_pos.mpr hq.2) (by linarith [hq.1])
+      (le_refl 0) (le_refl 0) (mul_pos ha hx.1).le (mul_pos ha hy.1).le
+      (by linarith only [mul_pos ha hx.1, mul_pos ha hy.1])
+    have h0 : 0 ≤ F a (1-q) 0 0 := by simpa [F] using h
+    obtain ⟨k,hk,hg⟩ := signed_gap ha hq (Ioo_subset_Icc_self hx) (Ioo_subset_Icc_self hy) hxy
+    exact sub_pos.mp (hg.symm ▸ mul_pos hk (h0.trans_lt hs))
+
+#print axioms gap_formula
+#print axioms signed_gap
+#print axioms turning_point
+#print axioms classification
+end Feedback.Three
+end

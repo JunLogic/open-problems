@@ -69,3 +69,26 @@ m+2 tests joining above the mixing position. It cannot feed lower levels.
   continuous-time expectation, and robustness under joint parameter changes
   are paper arguments. The independent truncation audit is not needed by
   Lean. The proof uses only the standard axioms listed in the transcript.
+
+## Parameter classification for m=3
+
+Eliminating the six differences, rather than the original ten variables,
+gives a quadratic over a cubic. After clearing the two denominators and
+the secant length, the only sign-indefinite coefficient is the constant.
+The quantity C₀ + a C₁ is also positive, which forces the peak to be
+interior whenever C₀ is negative. Thus a fixed pair (λ/μ, q) either gives
+the claimed strict fall or a strict rise followed by a strict fall.
+There is no lower traffic bound or restriction to near-deterministic
+service success in this test.
+
+Run `python3 FTW/classify.py` with SymPy (workspace interpreter
+`../.tools/python/bin/python`). It constructs both determinants,
+reproduces the certificate on page 3 and brackets the peak for the
+rational example. In Lean, `Three.gap_formula` derives the rational
+expression by combining six equations, `Three.signed_gap` checks the
+sign test for any pair, `Three.turning_point` proves both monotonicity
+intervals, and `Three.classification` proves the iff. The repeated
+coefficient symbols nᵢ and dᵢ are explicit polynomials in Lean, so
+the proof does not import an evaluated symbolic determinant. The
+determinant notation, numerical peak bracket and printed coefficient
+counts are separately checked in Python.

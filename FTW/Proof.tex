@@ -146,4 +146,67 @@ Thus $N/D$, and with it $G_2$, decreases strictly.
 interval, small cases and the interior rational witnesses.
 \texttt{reproduce.py} checks all four rows of the table.
 The continuous-time interpretation of uniformisation is external to Lean.}
+\newpage
+{\LARGE\bfseries\color{ink}A complete test for position three\par}
+\medskip
+\textbf{Dichotomy.} For any $a>0$ and $0<r<1$, the payoff decreases
+strictly throughout the mixed interval if and only if $C_0\ge0$ below.
+If $C_0<0$, the payoff increases strictly up to a unique interior maximum,
+then decreases strictly. For the example on page 1 the peak occurs at
+$0.011694<p<0.011695$.
+
+\step{A six-row calculation}
+Let $U_{ij}=W_{i,j+1}-W_{ij}$. Subtract (1) at successive levels,
+using (2) for the differences on the diagonal. In the order
+$11,12,22,13,23,33$ this gives $MU=r(1,1,0,1,0,0)^\top$, where
+\[
+ M=\begin{pmatrix}
+ 1+a-r^2&-a&-ra&0&0&0\\
+ 0&1+a&-r^2&-b&0&-rb\\
+ -q&-r&1+a&0&-b&0\\
+ 0&0&0&1+b&0&-r^2\\
+ 0&-q&0&-r&1+b&0\\
+ 0&0&-q&0&-r&1+b
+ \end{pmatrix}.
+\]
+Let $D=\det M$ and let $N$ be the determinant after replacing the last
+column by $(1,1,0,1,0,0)^\top$. Write $D=\sum_{i=0}^3d_i b^i$ and
+$N=\sum_{i=0}^2n_i b^i$. Then $G_3=1+r^2N/D$. Define
+\[
+ \color{warm} C_0=n_0d_1-n_1d_0,\qquad
+ C_1=n_0d_2-n_2d_0,\qquad C_2=n_1d_2-n_2d_1 .
+\]
+
+\step{A finite positivity check}
+For each listed $H$ substitute $r=x/(1+x)$ and multiply by $(1+x)^h$,
+where $h=\deg_r H$. Expanding in $a,x$ gives the following certificate.
+Every nonzero coefficient is positive, so each $H>0$. The short script
+\texttt{classify.py} reproduces the table. Lean proves the same signs by
+identities in $a,r,1-r$.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrrrrr@{}}
+\toprule
+$H$&$n_0$&$n_1$&$n_2$&$d_0$&$d_1$&$d_2$&$d_3$&$C_1$&$C_2$&$C_0+a C_1$\\
+\midrule
+$h$&7&5&3&9&6&5&3&11&10&14\\
+Terms&26&13&5&33&25&21&13&70&52&104\\
+Least coefficient&1&3&2&1&3&3&1&1&3&1\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\step{Why the test suffices}
+For $0\le b<c\le a$, $G_3(b)-G_3(c)$ has the sign of
+\begin{align*}
+ F(b,c)&=\frac{N(b)D(c)-N(c)D(b)}{c-b}\\
+ &=C_0+C_1(b+c)+C_2bc\\
+ &\quad+d_3\{n_0(b^2+bc+c^2)+n_1bc(b+c)+n_2b^2c^2\}.
+\end{align*}
+The polynomial extends to the diagonal and increases strictly in each
+argument. It starts at $F(0,0)=C_0$ and ends at
+$F(a,a)>F(0,a)>C_0+a C_1>0$. If $C_0<0$, let $u$ be the unique root of
+$F(u,u)=0$. Then $F(b,c)<0$ for $c\le u$ and $F(b,c)>0$ for $b\ge u$.
+This proves the dichotomy, with maximum at $p=u/a$. The bracket above
+comes from testing the two endpoints with exact rationals.
 \end{document}

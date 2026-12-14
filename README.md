@@ -79,7 +79,7 @@ To build a PDF from its LaTeX source, run
 - **B02** checks the infinite recurrence, the exact local projection, and the algebra of the branch crossing. The written proof gives the tangent and extinction arguments.
 - **E01** checks abstract trip-count and timing lemmas. The written proof supplies the probabilistic and model-specific arguments.
 
-- **FTW** checks the uniformised queue, mixed equilibrium, the two published cases and an exact reversal at position three. [Lean output](FTW/Verification_Rerun.txt)
+- **FTW** checks the uniformised queue, mixed equilibrium, the two published cases and the complete position-three [sign test](FTW/classify.py) with an exact reversal. [Lean output](FTW/Verification_Rerun.txt)
 - **P27** checks the sharp optimum and both witnesses for the
   fixed-cardinality worst-pair problem on the specified finite support.
 - **T01** checks the finite rejection comparisons, calibration and
