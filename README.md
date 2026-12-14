@@ -8,6 +8,7 @@ probability and statistics.
 | **B01** · Extinction vectors on a two-phase strip | [PDF](B01/Proof.pdf) · [Statement](B01/Problem.md) | [Lean](B01/Proof.lean) · [Exact checks](B01/reproduce.py) · [Research log](B01/Research_Log.md) |
 | **B02** · A corner of a projected branching-process fixed-point set | [PDF](B02/Proof.pdf) · [Statement](B02/Problem.md) | [Lean](B02/Proof.lean) · [Plot](B02/Projection.png) · [Research log](B02/Research_Log.md) |
 | **E01** · Unlimited-capacity elevator stability | [PDF](E01/Proof.pdf) · [Statement](E01/Problem.md) | [Lean](E01/Proof.lean) · [Research log](E01/Research_Log.md) |
+| **FTW** · Reward reversal in a feedback queue | [PDF](FTW/Proof.pdf) · [Statement](FTW/Problem.md) | [Lean](FTW/Proof.lean) · [Exact check](FTW/reproduce.py) · [Independent audit](FTW/audit.py) · [Research log](FTW/Research_Log.md) |
 | **P27** · Joint mixability and convex worst-pair costs | [PDF](P27/Proof.pdf) · [LaTeX](P27/Proof.tex) | [Lean](P27/JointMix.lean) · [Exact check](P27/reproduce.py) · [Lean output](P27/Verification_Rerun.txt) |
 | **T01** · Grid-harmonic p-merging at five and seven inputs | [PDF](T01/Proof.pdf) · [LaTeX](T01/Proof.tex) | [Lean](T01/Hommel.lean) · [Exact check](T01/reproduce.py) · [Lean output](T01/Verification_Rerun.txt) |
 | **S10** · Minimax last-success stopping at two, three, and four trials | [PDF](S10/Proof.pdf) · [LaTeX](S10/Proof.tex) | [Lean for two and three trials](S10/LastSuccess.lean) · [Four-trial certificate](S10/four_trials.py) · [Lean output](S10/Verification_Rerun.txt) |
@@ -28,6 +29,8 @@ prepared mathlib checkout described below and install latexmk and pdfLaTeX.
 From the repository root, run the exact checks with Python 3.
 
 ```sh
+python3 FTW/reproduce.py
+python3 FTW/audit.py
 python3 P27/reproduce.py
 python3 T01/reproduce.py
 python3 S10/four_trials.py
@@ -60,6 +63,7 @@ lake env lean --run Cache/Main.lean get Mathlib/Tactic.lean \
   Mathlib/Probability/Distributions/Gaussian.lean \
   Mathlib/Probability/Distributions/Poisson.lean \
   Mathlib/Probability/ProbabilityMassFunction/Constructions.lean
+lake env lean "$proofs/FTW/Proof.lean"
 lake env lean "$proofs/P27/JointMix.lean"
 lake env lean "$proofs/T01/Hommel.lean"
 lake env lean "$proofs/S10/LastSuccess.lean"
@@ -75,6 +79,7 @@ To build a PDF from its LaTeX source, run
 - **B02** checks the infinite recurrence, the exact local projection, and the algebra of the branch crossing. The written proof gives the tangent and extinction arguments.
 - **E01** checks abstract trip-count and timing lemmas. The written proof supplies the probabilistic and model-specific arguments.
 
+- **FTW** checks the uniformised queue, mixed equilibrium, the two published cases and an exact reversal at position three. [Lean output](FTW/Verification_Rerun.txt)
 - **P27** checks the sharp optimum and both witnesses for the
   fixed-cardinality worst-pair problem on the specified finite support.
 - **T01** checks the finite rejection comparisons, calibration and

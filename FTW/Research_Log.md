@@ -18,3 +18,54 @@ position 5. For (λ,μ,q)=(1/5,1,24/25), p=1/200 then 1/100, the payoff
 increases by 788389933644549243520/1416922097012398855910951362093.
 At p=0 the extra level m+2 is immaterial and may be discarded. The first
 checkpoint relies on the published equilibrium characterization.
+
+## Independent check and source audit
+
+Run `python3 FTW/audit.py`. This second calculation works by service
+completions. Descending in population within each iteration sums out
+arrivals before the next service. The tag is served within five completions
+whenever still present, so the omitted expected service count is at most
+5(1−q)^11/q after 55 completions. Since μ=1 and the server is busy until
+departure, service count and time agree in expectation. The errors are
+one-sided, so the payoff difference needs twice this error. The independent
+interval is (5.56405,5.56415) × 10^−10. Both reward comparisons to the
+boundary and all diagonal orderings also survive this error.
+
+The [journal article](https://doi.org/10.1007/s11134-021-09693-z) appeared
+in *Queueing Systems* 97 (2021), 223–259. The theorem numbering here is from
+the explicitly requested preprint. [Wang's thesis, §5.5](https://rest.mars-prod.its.unimelb.edu.au/server/api/core/bitstreams/5d863916-5934-537b-82f3-51f814da0c10/content#page=133)
+also records the open extension. [Taylor and Wang on general payoffs](https://arxiv.org/abs/2507.11263)
+consider other payoff criteria. A search by paper title, author names,
+feedback queues, Paradox 5.1 and payoff monotonicity, including forward
+citations indexed by [OpenAlex](https://api.openalex.org/works?filter=cites:W3138710550),
+Semantic Scholar, OpenCitations and RePEc, found no resolution. Coverage
+is incomplete. This is a novelty check, not a claim of priority.
+
+## Lean statement audit
+
+Run `python3 verify.py FTW` in the aggregate repository. Time uses
+a=λ/μ, q is success, p is a probability (not the full threshold), and
+`reward` and `payoff` divide the time by the physical μ. Every a,μ>0
+represents some λ=aμ. The state (i,j) includes the tag in j. The level
+m+2 tests joining above the mixing position. It cannot feed lower levels.
+
+* `cost_limit`, `W_rows` and `rows_unique` give convergence of costs up
+  to a finite number of uniformised events, the exact equations and the
+  unique values on valid states. No inverse positivity is presumed.
+* `W_continuous`, `marginal_strict`, `mixed_of_p`, `unique_mixed` and
+  `paradox_iff` prove the two-way reduction on the entire open mixed
+  interval. `Mixed` requires all joining signs through m, indifference
+  at m+1, and a strict balk sign for m+2. This proves the mixed branch
+  within the selected threshold range. No global assertion about
+  arbitrary strategies is needed.
+* `gap_one_eq`, `gap_two_eq` and `paradox_one_two` recover the two
+  published cases directly. `Three.reversal` proves the two exact interior
+  rewards, all best responses, reward order, and the exact payoff gain.
+  `Three.counterexample` negates the universal assertion at these rates.
+  The rational endpoint values in the table are independently checked by
+  Python. Lean uses strict reward monotonicity for both endpoint inequalities.
+* Lean starts at FTW's discrete uniformisation. The construction from
+  independent exponential clocks, the identification of the limit with
+  continuous-time expectation, and robustness under joint parameter changes
+  are paper arguments. The independent truncation audit is not needed by
+  Lean. The proof uses only the standard axioms listed in the transcript.

@@ -1,0 +1,793 @@
+import Mathlib.Tactic
+
+/-!
+# Reward sensitivity in an observable M/M/1 feedback queue
+
+Time is in mean service units. a = λ/μ. The tagged customer's no-reneging
+cost is the limit of the cost up to the first n uniformisation events.
+Index i is the tagged position and j is the number present. We include
+the extra deviation layer j = m+2, even at p=0 where it is immaterial.
+-/
+
+noncomputable section
+open Filter Topology Set
+
+namespace Feedback
+
+abbrev Table := ℕ → ℕ → ℝ
+
+structure Rates (a q p : ℝ) : Prop where
+  arr : 0 ≤ a
+  suc : 0 < q
+  prob : q ≤ 1
+  mix : p ∈ Icc (0 : ℝ) 1
+
+def rate (m : ℕ) (a p : ℝ) (j : ℕ) : ℝ :=
+  if j < m then a else if j = m then a*p else 0
+
+def service (q : ℝ) (w : Table) (i j : ℕ) : ℝ :=
+  if i = 1 then (1-q)*w j j else q*w (i-1) (j-1) + (1-q)*w (i-1) j
+
+def next (m : ℕ) (a q p : ℝ) (w : Table) (i j : ℕ) : ℝ :=
+  rate m a p j * w i (j+1) + (a-rate m a p j) * w i j + service q w i j
+
+/-- Equation (3.1) after cancelling self-loops and scaling by μ. -/
+def Rows (m : ℕ) (a q p : ℝ) (w : Table) : Prop :=
+  ∀ i j, 1 ≤ i → i ≤ j → j ≤ m+2 →
+    (1 + rate m a p j)*w i j = 1 + rate m a p j*w i (j+1) + service q w i j
+
+def cost (m : ℕ) (a q p : ℝ) : ℕ → Table
+  | 0 => fun _ _ => 0
+  | n+1 => fun i j => (1 + next m a q p (cost m a q p n) i j) / (1+a)
+
+def W (m : ℕ) (a q p : ℝ) (i j : ℕ) : ℝ := ⨆ n, cost m a q p n i j
+
+variable {m i j : ℕ} {a q p t : ℝ}
+
+lemma Rates.bounds (h : Rates a q p) (m j : ℕ) :
+    0 ≤ rate m a p j ∧ rate m a p j ≤ a := by
+  unfold rate
+  split_ifs
+  · exact ⟨h.arr, le_rfl⟩
+  · exact ⟨mul_nonneg h.arr h.mix.1, mul_le_of_le_one_right h.arr h.mix.2⟩
+  · exact ⟨le_rfl, h.arr⟩
+
+lemma rate_zero (a p : ℝ) (hj : m < j) : rate m a p j = 0 := by
+  simp [rate, hj.ne', (show ¬j < m by omega)]
+
+lemma Rates.den (h : Rates a q p) : 0 < 1+a := by linarith [h.arr]
+
+lemma cost_step (h : Rates a q p) (m n i j : ℕ) :
+    (1+a)*cost m a q p (n+1) i j = 1 + next m a q p (cost m a q p n) i j := by
+  rw [cost, mul_div_cancel₀ _ h.den.ne']
+
+private lemma next_bound (h : Rates a q p) {u v : Table} {c : ℝ} (hc : 0 ≤ c)
+    (H : ∀ i j, 1 ≤ i → i ≤ j → j ≤ m+2 → u i j ≤ v i j + c)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    next m a q p u i j ≤ next m a q p v i j + (1+a)*c := by
+  obtain ⟨hr,hs⟩ := h.bounds m j
+  have hu : rate m a p j * u i (j+1) ≤ rate m a p j * (v i (j+1)+c) := by
+    by_cases hj' : j ≤ m
+    · exact mul_le_mul_of_nonneg_left (H i (j+1) hi (by omega) (by omega)) hr
+    · rw [rate_zero a p (show m < j by omega), zero_mul, zero_mul]
+  have hv := mul_le_mul_of_nonneg_left (H i j hi hij hj) (sub_nonneg.mpr hs)
+  have hw : service q u i j ≤ service q v i j + c := by
+    unfold service
+    split
+    · linarith only [mul_le_mul_of_nonneg_left (H j j (by omega) le_rfl hj)
+        (sub_nonneg.mpr h.prob), mul_nonneg h.suc.le hc]
+    · linarith only [mul_le_mul_of_nonneg_left (H (i-1) (j-1) (by omega) (by omega)
+        (by omega)) h.suc.le, mul_le_mul_of_nonneg_left
+        (H (i-1) j (by omega) (by omega) hj) (sub_nonneg.mpr h.prob)]
+  unfold next
+  linarith only [hu,hv,hw]
+
+/-- Comparison for the finite first-step system. A positive maximum of
+the difference is impossible, by induction on the position of the tag. -/
+theorem compare_rows (h : Rates a q p) {u v : Table}
+    (H : ∀ i j, 1 ≤ i → i ≤ j → j ≤ m+2 →
+      (1+a)*(u i j - v i j) ≤ next m a q p u i j - next m a q p v i j)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) : u i j ≤ v i j := by
+  let grid := ((Finset.range (m+3)) ×ˢ (Finset.range (m+3))).filter
+    (fun x => 1 ≤ x.1 ∧ x.1 ≤ x.2)
+  have mem (k l : ℕ) : (k,l) ∈ grid ↔ 1 ≤ k ∧ k ≤ l ∧ l ≤ m+2 := by
+    simp only [grid, Finset.mem_filter, Finset.mem_product, Finset.mem_range]
+    omega
+  obtain ⟨⟨k,l⟩,hk,hm⟩ := grid.exists_max_image (fun x => u x.1 x.2 - v x.1 x.2)
+    ⟨(i,j), (mem _ _).2 ⟨hi,hij,hj⟩⟩
+  let c := u k l - v k l
+  have bd (x y : ℕ) (hx : 1 ≤ x) (hxy : x ≤ y) (hy : y ≤ m+2) :
+      u x y - v x y ≤ c := hm (x,y) ((mem _ _).2 ⟨hx,hxy,hy⟩)
+  by_contra! hn
+  have hc : 0 < c := lt_of_lt_of_le (sub_pos.mpr hn) (bd i j hi hij hj)
+  have strict (x y : ℕ) (hx : 1 ≤ x) (hxy : x ≤ y) (hy : y ≤ m+2) :
+      u x y - v x y < c := by
+    induction x using Nat.strong_induction_on generalizing y with
+    | h x ih =>
+      obtain ⟨hr,hs⟩ := h.bounds m y
+      have up : rate m a p y * (u x (y+1)-v x (y+1)) ≤ rate m a p y * c := by
+        by_cases hy' : y ≤ m
+        · exact mul_le_mul_of_nonneg_left (bd x _ hx (by omega) (by omega)) hr
+        · rw [rate_zero a p (show m < y by omega), zero_mul, zero_mul]
+      have stay := mul_le_mul_of_nonneg_left (bd x y hx hxy hy) (sub_nonneg.mpr hs)
+      have sv : service q u x y - service q v x y < c := by
+        unfold service
+        split
+        · linarith only [mul_le_mul_of_nonneg_left (bd y y (by omega) le_rfl hy)
+            (sub_nonneg.mpr h.prob), mul_pos h.suc hc]
+        · linarith only [mul_lt_mul_of_pos_left
+            (ih (x-1) (by omega) (y-1) (by omega) (by omega) (by omega)) h.suc,
+            mul_le_mul_of_nonneg_left (bd (x-1) y (by omega) (by omega) hy)
+              (sub_nonneg.mpr h.prob)]
+      have hh := H x y hx hxy hy
+      unfold next at hh
+      apply lt_of_mul_lt_mul_left _ h.den.le
+      linarith only [up,stay,sv,hh]
+  obtain ⟨hk1,hkl,hl⟩ := (mem k l).1 hk
+  exact lt_irrefl _ (strict k l hk1 hkl hl)
+
+theorem rows_unique (h : Rates a q p) {u v : Table}
+    (hu : Rows m a q p u) (hv : Rows m a q p v)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) : u i j = v i j := by
+  have sub {x y : Table} (hx : Rows m a q p x) (hy : Rows m a q p y) : x i j ≤ y i j := by
+    apply compare_rows h _ hi hij hj
+    intro k l hk hkl hl
+    unfold next
+    linarith only [hx k l hk hkl hl, hy k l hk hkl hl]
+  exact le_antisymm (sub hu hv) (sub hv hu)
+
+/-! Finite-horizon convergence, including a bound on each increment. -/
+
+def barrier (m : ℕ) (q : ℝ) (i : ℕ) : ℝ := i + ((m:ℝ)+2)/q
+
+lemma cost_inc (h : Rates a q p) (m n : ℕ) {i j : ℕ}
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    cost m a q p n i j ≤ cost m a q p (n+1) i j ∧
+    cost m a q p (n+1) i j ≤ cost m a q p n i j + 1/(1+a) := by
+  induction n generalizing i j with
+  | zero =>
+    simp only [cost, next, service, mul_zero, ite_self, add_zero, zero_add]
+    exact ⟨one_div_nonneg.mpr h.den.le, le_rfl⟩
+  | succ n ih =>
+    have h₁ := next_bound (m := m) (u := cost m a q p n) (v := cost m a q p (n+1))
+      h (le_refl (0:ℝ)) (fun x y hx hxy hy => by simpa using (ih hx hxy hy).1) hi hij hj
+    have h₂ := next_bound (m := m) (u := cost m a q p (n+1)) (v := cost m a q p n)
+      h (one_div_nonneg.mpr h.den.le) (fun _ _ hx hxy hy => (ih hx hxy hy).2) hi hij hj
+    constructor
+    · apply le_of_mul_le_mul_left _ h.den
+      linarith only [h₁, cost_step h m (n+1) i j, cost_step h m n i j]
+    · apply le_of_mul_le_mul_left _ h.den
+      linarith only [h₂, cost_step h m (n+1) i j, cost_step h m n i j]
+
+lemma cost_le (h : Rates a q p) (m n : ℕ) {i j : ℕ}
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    cost m a q p n i j ≤ barrier m q i := by
+  induction n generalizing i j with
+  | zero =>
+    have := h.suc
+    simp only [cost, barrier]
+    positivity
+  | succ n ih =>
+    have hu := next_bound (m := m) (u := cost m a q p n) (v := fun i _ => barrier m q i)
+      h (le_refl (0:ℝ)) (fun _ _ hx hxy hy => by simpa using ih hx hxy hy) hi hij hj
+    have hs : 1 + service q (fun i _ => barrier m q i) i j ≤ barrier m q i := by
+      unfold service barrier
+      split
+      · subst i
+        push_cast
+        have hj' : (j:ℝ) ≤ (m:ℝ)+2 := by exact_mod_cast hj
+        linarith only [hj', mul_div_cancel₀ ((m:ℝ)+2) h.suc.ne',
+          mul_nonneg h.suc.le (Nat.cast_nonneg (α := ℝ) j)]
+      · simp only [Nat.cast_sub hi]
+        push_cast
+        exact le_of_eq (by ring)
+    apply le_of_mul_le_mul_left _ h.den
+    rw [cost_step h]
+    unfold next at *
+    linarith only [hu,hs]
+
+theorem cost_limit (h : Rates a q p) (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    Tendsto (fun n => cost m a q p n i j) atTop (𝓝 (W m a q p i j)) := by
+  apply tendsto_atTop_ciSup
+  · exact monotone_nat_of_le_succ (fun n => (cost_inc h m n hi hij hj).1)
+  · exact ⟨barrier m q i, by rintro _ ⟨n, rfl⟩; exact cost_le h m n hi hij hj⟩
+
+lemma W_bounds (h : Rates a q p) (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    0 ≤ W m a q p i j ∧ W m a q p i j ≤ barrier m q (m+2) := by
+  have lim := cost_limit h hi hij hj
+  constructor
+  · have mon : Monotone (fun n => cost m a q p n i j) :=
+      monotone_nat_of_le_succ (fun n => (cost_inc h m n hi hij hj).1)
+    exact ge_of_tendsto lim (Eventually.of_forall (fun n => mon (Nat.zero_le n)))
+  · apply le_of_tendsto lim
+    apply Eventually.of_forall
+    intro n
+    exact (cost_le h m n hi hij hj).trans
+      (add_le_add_right (Nat.cast_le.mpr (hij.trans hj)) _)
+
+theorem W_rows (h : Rates a q p) (m : ℕ) : Rows m a q p (W m a q p) := by
+  intro i j hi hij hj
+  have base := cost_limit h hi hij hj
+  have up : Tendsto (fun n => rate m a p j * cost m a q p n i (j+1)) atTop
+      (𝓝 (rate m a p j * W m a q p i (j+1))) := by
+    by_cases hj' : j ≤ m
+    · exact (cost_limit h hi (show i ≤ j+1 by omega) (show j+1 ≤ m+2 by omega)).const_mul _
+    · simp only [rate_zero a p (show m < j by omega), zero_mul]
+      exact tendsto_const_nhds
+  have sv : Tendsto (fun n => service q (cost m a q p n) i j) atTop
+      (𝓝 (service q (W m a q p) i j)) := by
+    unfold service
+    by_cases hi' : i = 1
+    · simp only [if_pos hi']
+      exact (cost_limit h (show 1 ≤ j by omega) le_rfl hj).const_mul _
+    · simp only [if_neg hi']
+      exact ((cost_limit h (show 1 ≤ i-1 by omega) (show i-1 ≤ j-1 by omega)
+        (show j-1 ≤ m+2 by omega)).const_mul q).add
+        ((cost_limit h (show 1 ≤ i-1 by omega) (show i-1 ≤ j by omega) hj).const_mul (1-q))
+  have eq : (1+a)*W m a q p i j = 1 + next m a q p (W m a q p) i j := by
+    apply tendsto_nhds_unique ((base.comp (tendsto_add_atTop_nat 1)).const_mul (1+a))
+    exact (((up.add (base.const_mul (a-rate m a p j))).add sv).const_add 1).congr'
+      (Eventually.of_forall (fun n => (cost_step h m n i j).symm))
+  unfold next at eq
+  linarith only [eq]
+
+#print axioms rows_unique
+#print axioms cost_limit
+#print axioms W_rows
+
+/-- An added customer behind the tag, or one extra customer in front. -/
+def Ordered (m : ℕ) (u : Table) : Prop :=
+  ∀ i j, 1 ≤ i → i ≤ j → j ≤ m+1 →
+    u i j ≤ u i (j+1) ∧ u i j ≤ u (i+1) (j+1)
+
+private lemma up_nn (h : Rates a q p) {u : Table} (hu : Ordered m u)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    0 ≤ rate m a p j * (u i (j+1) - u i j) := by
+  by_cases hj' : j ≤ m
+  · exact mul_nonneg (h.bounds m j).1 (sub_nonneg.mpr (hu i j hi hij (by omega)).1)
+  · simp only [rate_zero a p (show m < j by omega), zero_mul, le_refl]
+
+lemma cost_order (h : Rates a q p) (m n : ℕ) : Ordered m (cost m a q p n) := by
+  induction n with
+  | zero => intro _ _ _ _ _; exact ⟨le_rfl, le_rfl⟩
+  | succ n ih =>
+    intro i j hi hij hj
+    let u := cost m a q p n
+    obtain ⟨hu,hd⟩ := ih i j hi hij hj
+    constructor
+    · have sv : service q u i j ≤ service q u i (j+1) := by
+        unfold service
+        split
+        · exact mul_le_mul_of_nonneg_left (ih j j (by omega) le_rfl hj).2 (sub_nonneg.mpr h.prob)
+        · simp only [Nat.add_sub_cancel]
+          apply add_le_add _ (mul_le_mul_of_nonneg_left
+            (ih (i-1) j (by omega) (by omega) hj).1 (sub_nonneg.mpr h.prob))
+          apply mul_le_mul_of_nonneg_left _ h.suc.le
+          simpa only [Nat.sub_add_cancel (show 1 ≤ j by omega)] using
+            (ih (i-1) (j-1) (by omega) (by omega) (by omega)).1
+      apply le_of_mul_le_mul_left _ h.den
+      rw [cost_step h, cost_step h]
+      have hn := up_nn h ih hi (show i ≤ j+1 by omega) (by omega)
+      have hp := mul_nonneg (sub_nonneg.mpr (h.bounds m j).2) (sub_nonneg.mpr hu)
+      unfold next
+      dsimp [u] at sv
+      linarith only [hp,hn,sv]
+    · have hu' := mul_le_mul_of_nonneg_left hu (sub_nonneg.mpr h.prob)
+      have hd' := mul_le_mul_of_nonneg_left hd h.arr
+      have hn := up_nn h ih (show 1 ≤ i+1 by omega) (show i+1 ≤ j+1 by omega) (by omega)
+      have inc := mul_le_mul_of_nonneg_left (cost_inc h m n hi hij (by omega)).2 h.den.le
+      rw [mul_add, mul_one_div, div_self h.den.ne'] at inc
+      apply le_of_mul_le_mul_left _ h.den
+      rw [cost_step h m n (i+1) (j+1)]
+      simp only [next, service, if_neg (show i+1 ≠ 1 by omega), Nat.add_sub_cancel]
+      linarith only [inc,hn,hu',hd']
+
+theorem W_order (h : Rates a q p) (m : ℕ) : Ordered m (W m a q p) := by
+  intro i j hi hij hj
+  have b := cost_limit h hi hij (show j ≤ m+2 by omega)
+  exact ⟨le_of_tendsto_of_tendsto' b
+    (cost_limit h hi (show i ≤ j+1 by omega) (by omega))
+    (fun n => (cost_order h m n i j hi hij hj).1),
+    le_of_tendsto_of_tendsto' b
+    (cost_limit h (show 1 ≤ i+1 by omega) (show i+1 ≤ j+1 by omega) (by omega))
+    (fun n => (cost_order h m n i j hi hij hj).2)⟩
+
+theorem diagonal_step (h : Rates a q p) (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+1) :
+    W m a q p (i+1) (j+1) - W m a q p i j =
+      1 + (1-q)*(W m a q p i (j+1) - W m a q p i j) +
+      rate m a p (j+1)*(W m a q p (i+1) (j+2) - W m a q p (i+1) (j+1)) := by
+  have he := W_rows h m (i+1) (j+1) (by omega) (by omega) (by omega)
+  simp only [service, if_neg (show i+1 ≠ 1 by omega), Nat.add_sub_cancel] at he
+  linarith only [he]
+
+theorem join_strict (h : Rates a q p) (hj : 1 ≤ j) (hm : j ≤ m+1) :
+    W m a q p j j < W m a q p (j+1) (j+1) := by
+  apply sub_pos.mp
+  rw [diagonal_step h hj le_rfl hm]
+  have hp := mul_nonneg (sub_nonneg.mpr h.prob)
+    (sub_nonneg.mpr (W_order h m j j hj le_rfl hm).1)
+  have hn := up_nn h (W_order h m) (show 1 ≤ j+1 by omega) le_rfl (by omega)
+  linarith only [hp,hn]
+
+theorem behind_strict (h : Rates a q p) (hq : q < 1)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+1) :
+    W m a q p i j < W m a q p i (j+1) := by
+  induction i using Nat.strong_induction_on with
+  | h i ih =>
+    have hs : service q (W m a q p) i j < service q (W m a q p) i (j+1) := by
+      unfold service
+      split
+      · exact mul_lt_mul_of_pos_left (join_strict h (by omega) hj) (sub_pos.mpr hq)
+      · simp only [Nat.add_sub_cancel]
+        apply add_lt_add_of_le_of_lt _ (mul_lt_mul_of_pos_left
+          (ih (i-1) (by omega) (by omega) (by omega)) (sub_pos.mpr hq))
+        apply mul_le_mul_of_nonneg_left _ h.suc.le
+        simpa only [Nat.sub_add_cancel (show 1 ≤ j by omega)] using
+          (W_order h m (i-1) (j-1) (by omega) (by omega) (by omega)).1
+    have hn := up_nn h (W_order h m) hi (show i ≤ j+1 by omega) (by omega)
+    have hr := (h.bounds m j).1
+    apply lt_of_mul_lt_mul_left _ (show 0 ≤ 1 + rate m a p j by positivity)
+    linarith only [W_rows h m i j hi hij (by omega), W_rows h m i (j+1) hi (by omega)
+      (by omega), hs, hn]
+
+#print axioms join_strict
+#print axioms behind_strict
+
+/-! Strict order of the mixed rewards. -/
+
+private lemma residual (h : Rates a q p) (t : ℝ)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    (1+a) * W m a q p i j - next m a q t (W m a q p) i j =
+      1 + (if j = m then a*(p-t)*(W m a q p i (j+1) - W m a q p i j) else 0) := by
+  have he := W_rows h m i j hi hij hj
+  unfold next
+  by_cases heq : j = m
+  · subst j
+    simp only [rate, lt_self_iff_false, if_false, if_true] at he ⊢
+    linarith only [he]
+  · have he' : rate m a t j = rate m a p j := by simp only [rate, if_neg heq]
+    rw [if_neg heq, he']
+    linarith only [he]
+
+lemma W_mono (h : Rates a q p) (ht : Rates a q t) (hpt : p ≤ t)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) : W m a q p i j ≤ W m a q t i j := by
+  apply compare_rows ht _ hi hij hj
+  intro k l hk hkl hl
+  have h₁ := residual h t hk hkl hl
+  have h₂ := residual ht t hk hkl hl
+  by_cases eq : l = m
+  · subst l
+    rw [if_pos rfl] at h₁ h₂
+    have hn := mul_nonpos_of_nonpos_of_nonneg
+      (mul_nonpos_of_nonneg_of_nonpos h.arr (sub_nonpos.mpr hpt))
+      (sub_nonneg.mpr (W_order h m k m hk hkl (by omega)).1)
+    linarith only [h₁,h₂,hn]
+  · rw [if_neg eq] at h₁ h₂
+    linarith only [h₁,h₂]
+
+theorem marginal_strict (hm : 1 ≤ m) (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) :
+    StrictMonoOn (fun p => W m a q p (m+1) (m+1)) (Icc (0:ℝ) 1) := by
+  intro p hp t ht hpt
+  have H : Rates a q p := ⟨ha.le,hq.1,hq.2.le,hp⟩
+  have T : Rates a q t := ⟨ha.le,hq.1,hq.2.le,ht⟩
+  have Hm : W m a q p m m < W m a q t m m := by
+    have h₁ := residual H t hm le_rfl (show m ≤ m+2 by omega)
+    have h₂ := residual T t hm le_rfl (show m ≤ m+2 by omega)
+    rw [if_pos rfl] at h₁ h₂
+    have hn := mul_neg_of_neg_of_pos (mul_neg_of_pos_of_neg ha (sub_neg.mpr hpt))
+      (sub_pos.mpr (behind_strict H hq.2 hm le_rfl (show m ≤ m+1 by omega)))
+    have hn' := next_bound (m := m) (u := W m a q p) (v := W m a q t) T (le_refl (0:ℝ))
+      (fun _ _ hx hxy hy => by simpa using W_mono H T hpt.le hx hxy hy)
+      hm le_rfl (show m ≤ m+2 by omega)
+    apply lt_of_mul_lt_mul_left _ H.den.le
+    linarith only [h₁,h₂,hn,hn']
+  have top {u : ℝ} (hu : Rates a q u) :
+      W m a q u (m+1) (m+1) = 1 + (q*W m a q u m m + (1-q)*W m a q u m (m+1)) := by
+    have e := W_rows hu m (m+1) (m+1) (by omega) le_rfl (by omega)
+    simpa only [service, if_neg (show m+1 ≠ 1 by omega), Nat.add_sub_cancel,
+      rate_zero a u (show m < m+1 by omega), zero_mul, add_zero, one_mul] using e
+  dsimp
+  rw [top H,top T]
+  exact add_lt_add_left (add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left Hm hq.1)
+    (mul_le_mul_of_nonneg_left (W_mono H T hpt.le hm (show m ≤ m+1 by omega) (show m+1 ≤ m+2 by omega))
+      (sub_nonneg.mpr hq.2.le))) _
+
+private lemma next_scale (m : ℕ) (a q p k : ℝ) (w : Table) (i j : ℕ) :
+    next m a q p (fun x y => k * w x y) i j = k * next m a q p w i j := by
+  unfold next service
+  split <;> ring
+
+private lemma W_diff (h : Rates a q p) (ht : Rates a q t)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    W m a q p i j - W m a q t i j ≤ |p-t| * (a * (barrier m q (m+2))^2) := by
+  let B := barrier m q (m+2)
+  let K := 1 + a*|p-t| * B
+  have hK : W m a q p i j ≤ K * W m a q t i j := by
+    apply compare_rows (v := fun x y => K * W m a q t x y) ht _ hi hij hj
+    intro k l hk hkl hl
+    rw [next_scale]
+    have e₁ := residual h t hk hkl hl
+    have e₂ := residual ht t hk hkl hl
+    simp only [sub_self, mul_zero, zero_mul, ite_self, add_zero] at e₂
+    have he : (1+a)*W m a q p k l - next m a q t (W m a q p) k l ≤ K := by
+      rw [e₁]
+      by_cases eq : l = m
+      · subst l
+        rw [if_pos rfl]
+        apply add_le_add_left
+        exact mul_le_mul (mul_le_mul_of_nonneg_left (le_abs_self _) h.arr)
+          (sub_le_self _ (W_bounds h hk hkl hl).1 |>.trans
+            (W_bounds h hk (show k ≤ m+1 by omega) (by omega)).2)
+          (sub_nonneg.mpr (W_order h m k m hk hkl (by omega)).1)
+          (mul_nonneg h.arr (abs_nonneg _))
+      · rw [if_neg eq]
+        have hB : 0 ≤ B := (W_bounds h hk hkl hl).1.trans (W_bounds h hk hkl hl).2
+        exact add_le_add_left (mul_nonneg (mul_nonneg h.arr (abs_nonneg _)) hB) _
+    dsimp only
+    linear_combination he - K * e₂
+  have hB : 0 ≤ B := (W_bounds h hi hij hj).1.trans (W_bounds h hi hij hj).2
+  have hn := mul_le_mul_of_nonneg_left (W_bounds ht hi hij hj).2
+    (mul_nonneg (mul_nonneg h.arr (abs_nonneg (p-t))) hB)
+  dsimp [K,B] at hn hK
+  linarith only [hK, hn]
+
+theorem W_continuous (ha : 0 ≤ a) (hq : q ∈ Ioc (0:ℝ) 1)
+    (hi : 1 ≤ i) (hij : i ≤ j) (hj : j ≤ m+2) :
+    ContinuousOn (fun p => W m a q p i j) (Icc (0:ℝ) 1) := by
+  intro p hp
+  have h : Rates a q p := ⟨ha,hq.1,hq.2,hp⟩
+  apply Metric.continuousWithinAt_iff.mpr
+  intro ε hε
+  let K := a * (barrier m q (m+2))^2
+  have hK : 0 < K + 1 := by dsimp [K]; positivity
+  refine ⟨ε/(K+1), by positivity, ?_⟩
+  intro t ht hd
+  have H : Rates a q t := ⟨ha,hq.1,hq.2,ht⟩
+  rw [Real.dist_eq, lt_div_iff₀ hK] at hd
+  have hlt : |t-p| * K < ε := by linarith only [hd, abs_nonneg (t-p)]
+  have h₂ := W_diff h H hi hij hj
+  rw [abs_sub_comm] at h₂
+  rw [Real.dist_eq, abs_lt]
+  exact ⟨neg_lt.mp (by simpa only [neg_sub] using h₂.trans_lt hlt),
+    (W_diff H h hi hij hj).trans_lt hlt⟩
+
+#print axioms marginal_strict
+#print axioms W_continuous
+
+/-! Theorem 3.1 on the open mixed interval. R and z are in physical
+units. The argument a is the dimensionless λ/μ, not the traffic intensity. -/
+
+def reward (m : ℕ) (a q μ p : ℝ) : ℝ := W m a q p (m+1) (m+1) / μ
+
+def payoff (a q μ p R : ℝ) (m : ℕ) : ℝ := R - W m a q p m m / μ
+
+def gap (m : ℕ) (a q p : ℝ) : ℝ := W m a q p (m+1) (m+1) - W m a q p m m
+
+def interval (m : ℕ) (a q μ : ℝ) : Set ℝ :=
+  Ioo (reward m a q μ 0) (reward m a q μ 1)
+
+/-- Best responses at every observable joining position under threshold m+p. -/
+structure Mixed (m : ℕ) (a q μ R p : ℝ) : Prop where
+  interior : p ∈ Ioo (0:ℝ) 1
+  join : ∀ k, 1 ≤ k → k ≤ m → W m a q p k k / μ < R
+  indifferent : reward m a q μ p = R
+  balk : R < W m a q p (m+2) (m+2) / μ
+
+def Paradox (m : ℕ) (a q μ : ℝ) : Prop :=
+  ∀ R S p t, R ∈ interval m a q μ → S ∈ interval m a q μ → R < S →
+    Mixed m a q μ R p → Mixed m a q μ S t → payoff a q μ t S m < payoff a q μ p R m
+
+variable {μ R S : ℝ}
+
+theorem reward_strict (hm : 1 ≤ m) (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hμ : 0 < μ) :
+    StrictMonoOn (reward m a q μ) (Icc (0:ℝ) 1) :=
+  fun _ hp _ ht hpt => div_lt_div_of_pos_right (marginal_strict hm ha hq hp ht hpt) hμ
+
+theorem mixed_of_p (hm : 1 ≤ m) (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1)
+    (hμ : 0 < μ) (hp : p ∈ Ioo (0:ℝ) 1) :
+    reward m a q μ p ∈ interval m a q μ ∧ Mixed m a q μ (reward m a q μ p) p := by
+  have H : Rates a q p := ⟨ha.le,hq.1,hq.2.le,Ioo_subset_Icc_self hp⟩
+  have hs := reward_strict hm ha hq hμ
+  refine ⟨⟨hs (left_mem_Icc.mpr zero_le_one) H.mix hp.1,
+    hs H.mix (right_mem_Icc.mpr zero_le_one) hp.2⟩, hp, ?_, rfl, ?_⟩
+  · intro k hk hkm
+    apply div_lt_div_of_pos_right _ hμ
+    have chain (l : ℕ) (hkl : k ≤ l) (hl : l ≤ m) :
+        W m a q p k k < W m a q p (l+1) (l+1) := by
+      induction l, hkl using Nat.le_induction with
+      | base => exact join_strict H hk (by omega)
+      | succ l _ ih => exact (ih (by omega)).trans (join_strict H (by omega) (by omega))
+    exact chain m hkm le_rfl
+  · exact div_lt_div_of_pos_right (join_strict H (by omega) le_rfl) hμ
+
+theorem unique_mixed (hm : 1 ≤ m) (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1)
+    (hμ : 0 < μ) (hr : R ∈ interval m a q μ) : ∃! p, Mixed m a q μ R p := by
+  have hc : ContinuousOn (reward m a q μ) (Icc (0:ℝ) 1) :=
+    (W_continuous ha.le (show q ∈ Ioc (0:ℝ) 1 from ⟨hq.1,hq.2.le⟩)
+      (show 1 ≤ m+1 by omega) le_rfl (show m+1 ≤ m+2 by omega)).div_const μ
+  obtain ⟨p,hp,e⟩ := intermediate_value_Icc zero_le_one hc (Ioo_subset_Icc_self hr)
+  have hi : p ∈ Ioo (0:ℝ) 1 := by
+    constructor
+    · exact lt_of_le_of_ne hp.1 (by rintro rfl; exact hr.1.ne e)
+    · exact lt_of_le_of_ne hp.2 (by rintro rfl; exact hr.2.ne e.symm)
+  refine ⟨p, e ▸ (mixed_of_p hm ha hq hμ hi).2, ?_⟩
+  intro t ht
+  exact (reward_strict hm ha hq hμ).injOn (Ioo_subset_Icc_self ht.interior) hp
+    (ht.indifferent.trans e.symm)
+
+lemma Mixed.eq_gap (h : Mixed m a q μ R p) : payoff a q μ p R m = gap m a q p / μ := by
+  rw [payoff, ← h.indifferent, reward, gap, sub_div]
+
+theorem paradox_iff (hm : 1 ≤ m) (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1)
+    (hμ : 0 < μ) :
+    Paradox m a q μ ↔ StrictAntiOn (gap m a q) (Ioo (0:ℝ) 1) := by
+  have hs := reward_strict hm ha hq hμ
+  constructor
+  · intro h p hp t ht hpt
+    obtain ⟨h₁,h₂⟩ := mixed_of_p hm ha hq hμ hp
+    obtain ⟨h₃,h₄⟩ := mixed_of_p hm ha hq hμ ht
+    have hz := h _ _ p t h₁ h₃ (hs (Ioo_subset_Icc_self hp) (Ioo_subset_Icc_self ht) hpt) h₂ h₄
+    rw [h₂.eq_gap,h₄.eq_gap] at hz
+    exact (div_lt_div_iff_of_pos_right hμ).mp hz
+  · intro h R S p t _ _ hrs hp ht
+    rw [hp.eq_gap,ht.eq_gap]
+    rw [← hp.indifferent, ← ht.indifferent] at hrs
+    exact div_lt_div_of_pos_right (h hp.interior ht.interior
+      ((hs.lt_iff_lt (Ioo_subset_Icc_self hp.interior)
+        (Ioo_subset_Icc_self ht.interior)).mp hrs)) hμ
+
+#print axioms unique_mixed
+#print axioms paradox_iff
+end Feedback
+
+namespace Feedback
+
+/-! The two original small cases of Paradox 5.1, with time measured in service
+units, a = λ/μ, b = ap. Their gap formulas use only rows of (3.1). -/
+
+noncomputable def gapOne (q b : ℝ) : ℝ :=
+  (1 + b) / (1 + b - (1 - q)^2)
+
+private lemma denOne_pos {q b : ℝ} (hq : 0 < q) (hq1 : q < 1) (hb : 0 ≤ b) :
+    0 < 1 + b - (1 - q)^2 := by
+  nlinarith
+
+theorem one_gap {b q : ℝ} {w : ℕ → ℕ → ℝ}
+    (hb : 0 ≤ b) (hq : 0 < q) (hq1 : q < 1)
+    (h11 : (1 + b) * w 1 1 = 1 + b * w 1 2 + (1-q) * w 1 1)
+    (h12 : w 1 2 = 1 + (1-q) * w 2 2)
+    (h22 : w 2 2 = 1 + (q * w 1 1 + (1-q) * w 1 2)) :
+    w 2 2 - w 1 1 = gapOne q b := by
+  apply (eq_div_iff (denOne_pos hq hq1 hb).ne').2
+  linear_combination (1 + b) * h22 + (1 - q) * (h12 - h11)
+
+theorem one_gap_strict {q b c : ℝ} (hq : 0 < q) (hq1 : q < 1)
+    (hb : 0 ≤ b) (hbc : b < c) : gapOne q c < gapOne q b := by
+  apply (div_lt_div_iff₀ (denOne_pos hq hq1 (hb.trans hbc.le)) (denOne_pos hq hq1 hb)).2
+  have hr : 0 < 1 - q := sub_pos.mpr hq1
+  have hd : 0 < c - b := sub_pos.mpr hbc
+  linarith only [show 0 < (c - b) * (1 - q)^2 by positivity]
+
+noncomputable def coefTwo (q : ℝ) : ℝ := q * (1 + (1-q) + (1-q)^2)
+
+noncomputable def numTwo (a q b : ℝ) : ℝ :=
+  a * (1-q) + coefTwo q + 2 * b * q
+
+noncomputable def denTwo (a q b : ℝ) : ℝ :=
+  (1 + b) * (a + coefTwo q + b * (a + q))
+
+noncomputable def gapTwo (a q b : ℝ) : ℝ :=
+  denTwo a q b / (denTwo a q b - (1-q)^2 * numTwo a q b)
+
+private lemma coefTwo_pos {q : ℝ} (hq : 0 < q) (hq1 : q < 1) : 0 < coefTwo q := by
+  have hr : 0 < 1 - q := sub_pos.mpr hq1
+  unfold coefTwo
+  positivity
+
+private lemma denTwo_pos {a q b : ℝ} (ha : 0 < a) (hq : 0 < q)
+    (hq1 : q < 1) (hb : 0 ≤ b) :
+    0 < denTwo a q b - (1 - q)^2 * numTwo a q b := by
+  have hr : 0 < 1 - q := sub_pos.mpr hq1
+  have ht := coefTwo_pos hq hq1
+  rw [show denTwo a q b - (1 - q)^2 * numTwo a q b =
+      coefTwo q * (a + q * (1 + (1-q))) + b * (2*a + q * (2 + (1-q)*q))
+        + b^2 * (a+q) by unfold denTwo numTwo coefTwo; ring]
+  positivity
+
+theorem two_gap {a b q : ℝ} {w : ℕ → ℕ → ℝ}
+    (ha : 0 < a) (hb : 0 ≤ b) (hq : 0 < q) (hq1 : q < 1)
+    (h11 : (1 + a) * w 1 1 = 1 + a * w 1 2 + (1-q) * w 1 1)
+    (h12 : (1 + b) * w 1 2 = 1 + b * w 1 3 + (1-q) * w 2 2)
+    (h22 : (1 + b) * w 2 2 = 1 + b * w 2 3 + (q * w 1 1 + (1-q) * w 1 2))
+    (h13 : w 1 3 = 1 + (1-q) * w 3 3)
+    (h23 : w 2 3 = 1 + (q * w 1 2 + (1-q) * w 1 3))
+    (h33 : w 3 3 = 1 + (q * w 2 2 + (1-q) * w 2 3)) :
+    w 3 3 - w 2 2 = gapTwo a q b := by
+  let r := 1 - q
+  let G := w 3 3 - w 2 2
+  let U := w 1 3 - w 1 2
+  let V := w 2 3 - w 2 2
+  let T := w 1 2 - w 1 1
+  let A := a + q * (1 + r)
+  have hG : G = 1 + r * V := by
+    unfold G r V
+    linear_combination h33
+  have hU : (1 + b) * U = r * G := by
+    unfold U r G
+    linear_combination h13 - h12
+  have hV : (1 + b) * V = q * T + r * U := by
+    unfold V T r U
+    linear_combination h23 - h22
+  have hT : A * T = r + b * r * V + b * U := by
+    unfold A T r V U
+    linear_combination h12 - h11 + (1-q) * h22
+  have hE : (A + b * (a+q)) * V = q * r + (q*b + r*A) * U := by
+    unfold A r at *
+    linear_combination (a + q * (1 + (1-q))) * hV + q * hT
+  apply (eq_div_iff (denTwo_pos ha hq hq1 hb).ne').2
+  change G * _ = _
+  unfold denTwo numTwo coefTwo
+  unfold A r at *
+  linear_combination (1+b)*(a+q*(1+(1-q))+b*(a+q))*hG +
+    (1+b)*(1-q)*hE + (1-q)*(q*b + (1-q)*(a+q*(1+(1-q))))*hU
+
+theorem two_gap_strict {a q b c : ℝ} (ha : 0 < a) (hq : 0 < q) (hq1 : q < 1)
+    (hb : 0 ≤ b) (hbc : b < c) : gapTwo a q c < gapTwo a q b := by
+  apply (div_lt_div_iff₀ (denTwo_pos ha hq hq1 (hb.trans hbc.le))
+    (denTwo_pos ha hq hq1 hb)).2
+  have hr : 0 < 1 - q := sub_pos.mpr hq1
+  have ht := coefTwo_pos hq hq1
+  have hc := hb.trans_lt hbc
+  have hd : 0 < c - b := sub_pos.mpr hbc
+  have h : 0 < numTwo a q b * denTwo a q c - numTwo a q c * denTwo a q b := by
+    rw [show numTwo a q b * denTwo a q c - numTwo a q c * denTwo a q b =
+      (c-b) * ((1-q) * (2*a^2 + a*q*(4 + 3*(1-q) + (1-q)^2) + q*(1 + (1-q))*coefTwo q)
+        + (a+q) * ((a*(1-q) + coefTwo q) * (b+c) + 2*q*b*c)) by
+          unfold numTwo denTwo coefTwo
+          ring]
+    positivity
+  linarith only [mul_pos (pow_pos hr 2) h]
+
+#print axioms one_gap
+#print axioms one_gap_strict
+#print axioms two_gap
+#print axioms two_gap_strict
+end Feedback
+
+namespace Feedback
+variable {a q p μ : ℝ}
+
+theorem gap_one_eq (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:ℝ) 1) :
+    gap 1 a q p = gapOne q (a*p) := by
+  have H := W_rows (show Rates a q p from ⟨ha.le,hq.1,hq.2.le,hp⟩) 1
+  apply one_gap (mul_nonneg ha.le hp.1) hq.1 hq.2
+  · simpa [rate,service] using H 1 1 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 1 2 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 2 2 (by decide) (by decide) (by decide)
+
+theorem gap_two_eq (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hp : p ∈ Icc (0:ℝ) 1) :
+    gap 2 a q p = gapTwo a q (a*p) := by
+  have H := W_rows (show Rates a q p from ⟨ha.le,hq.1,hq.2.le,hp⟩) 2
+  apply two_gap ha (mul_nonneg ha.le hp.1) hq.1 hq.2
+  · simpa [rate,service] using H 1 1 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 1 2 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 2 2 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 1 3 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 2 3 (by decide) (by decide) (by decide)
+  · simpa [rate,service] using H 3 3 (by decide) (by decide) (by decide)
+
+theorem paradox_one_two (ha : 0 < a) (hq : q ∈ Ioo (0:ℝ) 1) (hμ : 0 < μ) :
+    Paradox 1 a q μ ∧ Paradox 2 a q μ := by
+  constructor
+  · apply (paradox_iff (by decide : 1 ≤ 1) ha hq hμ).mpr
+    intro p hp t ht hpt
+    rw [gap_one_eq ha hq (Ioo_subset_Icc_self hp), gap_one_eq ha hq (Ioo_subset_Icc_self ht)]
+    exact one_gap_strict hq.1 hq.2 (mul_nonneg ha.le hp.1.le) (mul_lt_mul_of_pos_left hpt ha)
+  · apply (paradox_iff (by decide : 1 ≤ 2) ha hq hμ).mpr
+    intro p hp t ht hpt
+    rw [gap_two_eq ha hq (Ioo_subset_Icc_self hp), gap_two_eq ha hq (Ioo_subset_Icc_self ht)]
+    exact two_gap_strict ha hq.1 hq.2 (mul_nonneg ha.le hp.1.le) (mul_lt_mul_of_pos_left hpt ha)
+
+#print axioms paradox_one_two
+
+/-! Exact certificates. Each entry is checked against its row, including
+the position-five deviation. No executable arithmetic oracle is used. -/
+namespace Three
+
+private def first : Table
+  | 1, 1 => 21175727668639175/20170679070362178
+  | 1, 2 => 21965825126296325/20170679070362178
+  | 2, 2 => 41509032151374275/20170679070362178
+  | 1, 3 => 22639748975692205/20170679070362178
+  | 2, 3 => 42164139721707455/20170679070362178
+  | 3, 3 => 61706570915269505/20170679070362178
+  | 1, 4 => 23446817694939005/20170679070362178
+  | 2, 4 => 42842710794824255/20170679070362178
+  | 3, 4 => 62361961634994305/20170679070362178
+  | 4, 4 => 81903465614420675/20170679070362178
+  | 1, 5 => 13159013027237236419365/10943292645879254120504
+  | 2, 5 => 23681536132585864951365/10943292645879254120504
+  | 3, 5 => 34204463678542412473765/10943292645879254120504
+  | 4, 5 => 44791656218609197273925/10943292645879254120504
+  | 5, 5 => 55393009533949557471525/10943292645879254120504
+  | _, _ => 0
+
+set_option maxHeartbeats 1000000 in
+private lemma first_rows : Rows 3 (1/5) (24/25) (1/200) first := by
+  intro i j hi hij hj
+  have h₁ : 1 ≤ j := hi.trans hij
+  interval_cases j <;> interval_cases i <;> norm_num [rate, service, first]
+
+theorem first_values :
+    reward 3 (1/5) (24/25) 1 (1/200) = 81903465614420675/20170679070362178 ∧
+    gap 3 (1/5) (24/25) (1/200) = 3366149116525195/3361779845060363 := by
+  have h : Rates (1/5) (24/25) (1/200) := by constructor <;> norm_num [mem_Icc]
+  have eq (i j : ℕ) := rows_unique (i := i) (j := j) h (W_rows h 3) first_rows
+  unfold reward gap
+  rw [eq (i := 4) (j := 4) (by decide) le_rfl (by decide),
+      eq (i := 3) (j := 3) (by decide) le_rfl (by decide)]
+  norm_num [first]
+
+private def second : Table
+  | 1, 1 => 2654888537326475/2528878443532266
+  | 1, 2 => 2753961298832225/2528878443532266
+  | 2, 2 => 5204173753193375/2528878443532266
+  | 1, 3 => 2838540824693345/2528878443532266
+  | 2, 3 => 5286393062565395/2528878443532266
+  | 3, 3 => 7736505307065245/2528878443532266
+  | 1, 4 => 2939625263927945/2528878443532266
+  | 2, 4 => 5371462645794995/2528878443532266
+  | 3, 4 => 7818674289426845/2528878443532266
+  | 4, 4 => 10268670509891975/2528878443532266
+  | 1, 5 => 1649800231829876042185/1372004223402296756888
+  | 2, 5 => 2969050900857949076585/1372004223402296756888
+  | 3, 5 => 4288402767643500173385/1372004223402296756888
+  | 4, 5 => 5615766109521889765225/1372004223402296756888
+  | 5, 5 => 6944900210689482132425/1372004223402296756888
+  | _, _ => 0
+
+set_option maxHeartbeats 1000000 in
+private lemma second_rows : Rows 3 (1/5) (24/25) (1/100) second := by
+  intro i j hi hij hj
+  have h₁ : 1 ≤ j := hi.trans hij
+  interval_cases j <;> interval_cases i <;> norm_num [rate, service, second]
+
+theorem second_values :
+    reward 3 (1/5) (24/25) 1 (1/100) = 10268670509891975/2528878443532266 ∧
+    gap 3 (1/5) (24/25) (1/100) = 422027533804455/421479740588711 := by
+  have h : Rates (1/5) (24/25) (1/100) := by constructor <;> norm_num [mem_Icc]
+  have eq (i j : ℕ) := rows_unique (i := i) (j := j) h (W_rows h 3) second_rows
+  unfold reward gap
+  rw [eq (i := 4) (j := 4) (by decide) le_rfl (by decide),
+      eq (i := 3) (j := 3) (by decide) le_rfl (by decide)]
+  norm_num [second]
+
+/-- The strict reversal with both interior rewards, best-response signs and exact gain. -/
+theorem reversal :
+    let R := 81903465614420675/20170679070362178
+    let S := 10268670509891975/2528878443532266
+    R ∈ interval 3 (1/5) (24/25) 1 ∧ S ∈ interval 3 (1/5) (24/25) 1 ∧ R < S ∧
+    Mixed 3 (1/5) (24/25) 1 R (1/200) ∧ Mixed 3 (1/5) (24/25) 1 S (1/100) ∧
+    payoff (1/5) (24/25) 1 (1/100) S 3 - payoff (1/5) (24/25) 1 (1/200) R 3 =
+      788389933644549243520/1416922097012398855910951362093 := by
+  dsimp only
+  have H (p : ℝ) := mixed_of_p (p := p) (m := 3) (by decide) (by norm_num : (0:ℝ) < 1/5)
+    (by norm_num [mem_Ioo] : (24:ℝ)/25 ∈ Ioo (0:ℝ) 1) (by norm_num : (0:ℝ) < 1)
+  have H₁ := H (p := 1/200) (by norm_num [mem_Ioo])
+  have H₂ := H (p := 1/100) (by norm_num [mem_Ioo])
+  rw [first_values.1] at H₁
+  rw [second_values.1] at H₂
+  refine ⟨H₁.1,H₂.1,by norm_num,H₁.2,H₂.2,?_⟩
+  rw [H₂.2.eq_gap,H₁.2.eq_gap,first_values.2,second_values.2]
+  norm_num
+
+theorem counterexample : ¬ Paradox 3 (1/5) (24/25) 1 := by
+  intro h
+  obtain ⟨h₁,h₂,hrs,hp,ht,he⟩ := reversal
+  have hh := h _ _ _ _ h₁ h₂ hrs hp ht
+  linarith only [hh, he]
+
+#print axioms reversal
+#print axioms counterexample
+end Three
+end Feedback

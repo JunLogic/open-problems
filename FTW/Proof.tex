@@ -1,0 +1,149 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=22mm,headheight=14pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,xcolor,fancyhdr}
+\usepackage[hidelinks]{hyperref}
+\definecolor{ink}{HTML}{16374C}
+\definecolor{sea}{HTML}{006C69}
+\definecolor{warm}{HTML}{9A401A}
+\definecolor{rulecolor}{HTML}{B3C9CD}
+\hypersetup{pdftitle={When a higher reward helps the third customer},pdfsubject={Fackrell, Taylor and Wang, Paradox 5.1}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.5pt plus 1pt minus 1pt}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{sea}FEEDBACK QUEUES\quad /\quad FTW}
+\fancyhead[R]{\small\sffamily\color{ink}No reneging\quad $\cdot$\quad 15 December 2026}
+\fancyfoot[L]{\footnotesize\color{ink}\sffamily JunLogic\quad /\quad Open Problems}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrule}{\color{rulecolor}\hrule height .45pt}
+\newcommand{\step}[1]{\par\medskip{\large\bfseries\color{sea}#1}\par\nobreak}
+\newcommand{\ftw}{\href{https://arxiv.org/abs/2102.07644v2}{Fackrell, Taylor and Wang (arXiv:2102.07644v2)}}
+\newcommand{\R}{\mathcal R}
+\begin{document}
+{\LARGE\bfseries\color{ink}When a higher reward helps the third customer\par}
+\medskip
+\textbf{Result.} The conjecture after Paradox 5.1 in \ftw\ is false at
+the first open index, $m=3$. The published conclusions for $m=1,2$ hold.
+The comparison concerns the payoff conditional on joining in position $m$.
+
+\step{The adjacent gap}
+Take arrival rate $\lambda>0$, exponential service rate $\mu>0$, success
+probability $0<q<1$ and unit time cost. A failed service returns the customer
+to the back. For threshold $m+p$, arrivals join in positions $1,\dots,m$,
+mix with probability $p$ in position $m+1$ and balk above it.
+Put $a=\lambda/\mu$, $b=ap$, $r=1-q$ and
+$W_{ij}=\mu w^{(m+p)}_{i,j}$ for position $i$ among $j$ customers.
+Cancelling the balk self-loops in (3.1) gives
+\begin{equation}
+ (1+A_j)W_{ij}=1+A_j W_{i,j+1}+
+ \begin{cases}
+ rW_{jj},& i=1,\\
+ qW_{i-1,j-1}+rW_{i-1,j},& i>1,
+ \end{cases}
+ \quad
+ A_j=\begin{cases}a&j<m,\\ b&j=m,\\0&j>m.\end{cases}
+ \tag{1}
+\end{equation}
+We retain $1\le i\le j\le m+2$ to test a deviation. The last level cannot
+affect the lower ones. By Theorem 3.1, the mixed reward is $\R(p)=W_{m+1,m+1}/\mu$.
+It runs strictly increasingly from $\beta_m=\R(0)$ to $\alpha_{m+1}=\R(1)$.
+At this reward, the payoff in position $m$ satisfies
+\[
+ \mu z_{m,m}=G_m(b):=W_{m+1,m+1}-W_{mm}
+       =1+r(W_{m,m+1}-W_{mm}).
+ \tag{2}
+\]
+The last equality is the row for $(m+1,m+1)$. Thus the question is whether
+an extra customer behind the tag always adds less delay as $b$ increases.
+
+\step{An exact reversal}
+Take $\lambda=1/5$, $\mu=1$, $q=24/25$ and $m=3$. Solving (1) gives
+the following rationals. The decimals in the last column are for orientation.
+\begin{center}
+\small\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.24}
+\begin{tabular}{@{}clrr@{}}
+\toprule
+$p$ & Reward $\R(p)$ & Payoff $G_3(p/5)$ & Approximation \\
+\midrule
+$0$ & $26581398371275/6546370350624$ & &\\
+$1/200$ & $81903465614420675/20170679070362178$ &
+$3366149116525195/3361779845060363$ & $1.001299689946$ \\
+$1/100$ & $10268670509891975/2528878443532266$ &
+$422027533804455/421479740588711$ & $1.001299690502$ \\
+$1$ & $275592124068275/67734920137494$ & &\\
+\bottomrule
+\end{tabular}
+\end{center}
+The rewards increase strictly down the table. In particular both middle
+rows are interior equilibria. Subtracting their payoffs gives
+\[
+ \color{warm}
+ G_3(1/500)-G_3(1/1000)
+ =\frac{788389933644549243520}{1416922097012398855910951362093}
+ >0.
+\]
+The gain is about $5.56\times10^{-10}$. Rounding both payoffs to eight
+decimal places would hide the reversal. Strict inequalities and continuity
+also give reversals on an open set of parameters.
+\newpage
+
+{\LARGE\bfseries\color{ink}Why the comparison is an equilibrium test\par}
+
+\step{First-step and ordering checks}
+Here are independent details for the mixed part of Theorem 3.1.
+Uniformise at rate $1+a$ in service units. Starting at zero, iterate (1)
+with the previous iterate on the right and add $(a-A_j)W_{ij}$ there,
+replacing $1+A_j$ on the left by $1+a$.
+The iterates give the expected costs up to $n$ events. Their increments
+lie in $[0,1/(1+a)]$ by the substochastic row sums. The supersolution
+$i+(m+2)/q$ bounds them, so their limit solves (1).
+A positive maximum of a subsolution minus a supersolution cannot occur
+at $i=1$ because the row loses mass $q$. At $i>1$ it propagates to
+$i-1$, again impossible. This proves comparison and uniqueness.
+
+Each iterate $u$ is nondecreasing under both $(i,j)\mapsto(i,j+1)$ and
+$(i,j)\mapsto(i+1,j+1)$. For the first comparison, the two arrival terms
+are ordered through $a u_{i,j+1}$ and the service terms are ordered by
+induction. For the second, the new value at $(i+1,j+1)$ is at least
+$u_{ij}+1/(1+a)$, an upper bound for the new value at $(i,j)$.
+In the limit (1) therefore gives $W_{i+1,j+1}\ge 1+W_{ij}$.
+Subtracting adjacent rows at $i=1$, then inducting in $i$ using $r>0$,
+gives $W_{i,j+1}>W_{ij}$.
+
+Raising $p$ to $t$ adds $a(t-p)(W_{i,m+1}-W_{im})$ to the old right side
+in the uniformised equation at level $m$. Comparison gives an increase
+everywhere, strict at level $m$ and hence at $(m+1,m+1)$ by the $q$ term.
+If $B=m+2+(m+2)/q$, comparison with
+$(1+a|p-t|B)W(t)$ gives $|W_{ij}(p)-W_{ij}(t)|\le aB^2|p-t|$.
+Thus every interior reward selects exactly one $p$.
+The strict diagonal ordering gives the joining and balking signs.
+
+\step{The published cases by subtraction}
+For $m=1$, (1) gives $(1+b)(W_{12}-W_{11})=rG_1$. Hence
+$G_1=(1+b)/(1+b-r^2)$ is strictly decreasing. For $m=2$ write
+$U=W_{13}-W_{12}$, $V=W_{23}-W_{22}$, $T=W_{12}-W_{11}$. Then
+\[
+ (1+b)U=rG_2,\quad (1+b)V=qT+rU,\quad
+ [a+q(1+r)]T=r+brV+bU .
+\]
+Using $G_2=1+rV$ and eliminating $U,V,T$ gives, with $s=q(1+r+r^2)$,
+\[
+ G_2=\frac{D}{D-r^2N},\qquad
+ N(b)=ar+s+2bq,\qquad D(b)=(1+b)[a+s+b(a+q)] .
+\]
+The denominator is positive since $G_2\ge1$, $D>0$ and
+$(D-r^2N)G_2=D$. For $0\le b<c$,
+\begin{align*}
+ \frac{N(b)D(c)-N(c)D(b)}{c-b}
+ &=r\{2a^2+aq(4+3r+r^2)+q(1+r)s\}\\
+ &\quad +(a+q)\{(ar+s)(b+c)+2qbc\}>0 .
+\end{align*}
+Thus $N/D$, and with it $G_2$, decreases strictly.
+
+\smallskip
+{\small\color{ink}\textbf{Verification.}
+\texttt{Proof.lean} checks the uniformised limits, rows, ordering, mixed
+interval, small cases and the interior rational witnesses.
+\texttt{reproduce.py} checks all four rows of the table.
+The continuous-time interpretation of uniformisation is external to Lean.}
+\end{document}
