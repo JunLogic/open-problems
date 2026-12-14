@@ -32,3 +32,20 @@ python3 verify.py B02
 The plot script uses NumPy and Matplotlib. The proof and Lean check are independent of the numerical experiment and its dependencies.
 
 Lean checks the equivalence between the infinite equations and the affine tails (`affine_lane_iff`), the exact projection and vertical sections (`projection_iff`, `local_projection_section`), the endpoint difference and corner height (`endpoint_difference`, `crossing_height`), membership of the corner (`corner_is_projected`), and exclusion of binary lane limits there (`corner_excludes_binary`). The branching-process construction, the probabilistic proof that every extinction vector has binary lane limits, and the implicit differentiation giving distinct tangents are established in the written proof.
+
+## 2026-12-15 · From finite avoidance probabilities to an excluded strip
+
+The original corner was already in this repository at 70024fa. The
+extension replaces the earlier binary-limit hypothesis with the two
+monotone limits in §2 of the [source](https://arxiv.org/pdf/1805.07634#page=5).
+For arbitrary A let H₀=1, Hₖ₊₁=1_{Aᶜ} G(Hₖ). The finite-window
+probability of avoiding A in generations n through n+k−1 is Gⁿ(Hₖ).
+Take k to infinity first, then n. The Lean theorems `law_valid`,
+`irreducible`, `pgf`, `fixed_projection`, `window_limits` and
+`extinction_fixed` check the law, both limits, and the fixed-point
+identification. `extinction_tail` proves the exact affine formula with
+binary flags, separately for every A, without any regularity assumption
+on the sets of levels visited. Consequently `extinction_lines` and
+`forbidden_strip` exclude the entire open strip 1/2 < x−y/8 < 11/16.
+The probabilistic meaning of the finite products via independent broods
+is the standard PGF interpretation. No Ulam–Harris sample space is built.

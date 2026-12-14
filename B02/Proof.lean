@@ -319,3 +319,352 @@ theorem corner_excludes_binary {y u v : ℝ} (hy : y ∈ Ioo 0 (1/2))
 #print axioms corner_excludes_binary
 
 end B02
+
+noncomputable section
+open Filter Set Topology
+namespace B02
+
+inductive Kind where
+  | x | y | lane (phase : Bool) (index : ℕ)
+  deriving DecidableEq
+
+open Kind
+abbrev Vec := Kind → ℝ
+
+def advance (n : ℕ) : ℝ := b n / b (n+1)
+
+lemma advancing (n : ℕ) : 0 < advance n ∧ advance n < 1 := by
+  refine ⟨div_pos (b_bounds n).1 (b_bounds _).1, (div_lt_one (b_bounds _).1).2 ?_⟩
+  unfold b
+  rw [show n+1+2=n+2+1 by omega, pow_succ _ (n+2)]
+  linarith only [show 0 < (1/2:ℝ)^(n+2) by positivity]
+
+def law : Kind → List (ℝ × List Kind)
+  | x => [(1/2,[]),(1/4,[lane false 0]),(1/4,[lane true 0])]
+  | y => [(1/8,[]),(1/8,[x]),(1/8,[lane false 0]),
+          (1/4,[lane true 0,lane true 0]),(3/8,[lane false 0,lane true 0])]
+  | lane c n => [(advance n,[lane c (n+1)]),(1-advance n,[y])]
+
+def level : Kind → ℕ
+  | x | y => 0
+  | lane _ n => n+1
+
+theorem law_valid (i : Kind) :
+    ((law i).map Prod.fst).sum = 1 ∧ ∀ z ∈ law i, 0 < z.1 ∧ z.2.length ≤ 2 ∧
+      ∀ j ∈ z.2, level j ≤ level i + 1 := by
+  cases i with
+  | x | y => norm_num [law, level]
+  | lane c n => simp [law, level,(advancing n).1,(advancing n).2,sub_pos]
+
+def Edge (i j : Kind) : Prop := ∃ z ∈ law i, j ∈ z.2
+
+theorem irreducible (i j : Kind) : Relation.ReflTransGen Edge i j := by
+  have toY (s : Kind) : Relation.ReflTransGen Edge s y := by
+    cases s with
+    | x =>
+      exact (Relation.ReflTransGen.single (show Edge x (lane false 0) by simp [Edge,law])).tail
+        (by simp [Edge,law])
+    | y => exact .refl
+    | lane c n => exact .single (by simp [Edge,law])
+  apply (toY i).trans
+  cases j with
+  | x => exact .single (by simp [Edge,law])
+  | y => exact .refl
+  | lane c n =>
+    induction n with
+    | zero => cases c <;> exact .single (by simp [Edge,law])
+    | succ n ih => exact ih.tail (by simp [Edge,law])
+
+def G (w : Vec) : Vec
+  | x => xBase (w (lane false 0)) (w (lane true 0))
+  | y => yBase (w x) (w (lane false 0)) (w (lane true 0))
+  | lane c n => advance n * w (lane c (n+1)) + (1-advance n)*w y
+
+theorem pgf (w : Vec) (i : Kind) :
+    G w i = ((law i).map fun z => z.1 * (z.2.map w).prod).sum := by
+  cases i <;> simp [G,law,xBase,yBase] <;> ring
+
+def Cube (w : Vec) : Prop := ∀ i, w i ∈ Icc 0 1
+variable {u v : Vec}
+
+lemma G_mono (hu : Cube u) (hv : Cube v) (h : u ≤ v) : G u ≤ G v := by
+  intro i
+  have h₁ := (hu (lane true 0)).1
+  have h₂ := (hu (lane false 0)).1
+  have h₃ := (hv (lane true 0)).1
+  cases i with
+  | x => simp only [G,xBase]; gcongr <;> apply h
+  | y =>
+    simp only [G,yBase]
+    gcongr <;> try apply h
+    exact mul_nonneg (by norm_num) (hv _).1
+  | lane c n =>
+    have ha := (advancing n).1
+    have hb := sub_pos.mpr (advancing n).2
+    simp only [G]; gcongr <;> apply h
+
+lemma C_const (k : ℝ) (hk : k ∈ Icc (0:ℝ) 1) : Cube (fun _ => k) := fun _ => hk
+
+lemma G_cube (hu : Cube u) : Cube (G u) := by
+  intro i
+  constructor
+  · apply le_trans _ (G_mono (C_const 0 (by norm_num)) hu (fun j => (hu j).1) i)
+    cases i <;> norm_num [G,xBase,yBase]
+  · apply le_trans (G_mono hu (C_const 1 (by norm_num)) (fun j => (hu j).2) i)
+    cases i <;> norm_num [G,xBase,yBase]
+
+lemma G_cont : Continuous G := by
+  apply continuous_pi
+  intro i
+  cases i <;> simp only [G,xBase,yBase] <;> fun_prop
+
+/- H A k avoids A in generations 0 through k-1. -/
+open scoped Classical in
+def mask (A : Set Kind) (w : Vec) (i : Kind) : ℝ := if i ∈ A then 0 else G w i
+
+def H (A : Set Kind) : ℕ → Vec
+  | 0 => fun _ => 1
+  | k+1 => mask A (H A k)
+
+def q0 (A : Set Kind) (i : Kind) : ℝ := ⨅ k, H A k i
+
+def shift (n : ℕ) (w : Vec) : Vec := G^[n] w
+def stage (A : Set Kind) (n : ℕ) : Vec := shift n (q0 A)
+def extinction (A : Set Kind) (i : Kind) : ℝ := ⨆ n, stage A n i
+
+variable (A : Set Kind)
+
+lemma H_cube (k : ℕ) : Cube (H A k) := by
+  induction k with
+  | zero => exact C_const 1 (by norm_num)
+  | succ k ih =>
+    intro i
+    rw [H,mask]
+    split
+    · norm_num
+    · exact G_cube ih i
+
+lemma H_anti : Antitone (H A) := by
+  apply antitone_nat_of_succ_le
+  intro k
+  induction k with
+  | zero => exact fun i => (H_cube A 1 i).2
+  | succ k ih =>
+    change mask A (H A (k+1)) ≤ mask A (H A k)
+    intro i
+    unfold mask
+    split
+    · exact le_rfl
+    · exact G_mono (H_cube A _) (H_cube A _) ih i
+
+lemma H_limit : Tendsto (H A) atTop (𝓝 (q0 A)) := by
+  apply tendsto_pi_nhds.mpr
+  intro i
+  apply tendsto_atTop_ciInf (f := fun k => H A k i) (fun _ _ h => H_anti A h i)
+  exact ⟨0, by rintro _ ⟨k,rfl⟩; exact (H_cube A k i).1⟩
+
+lemma q0_cube : Cube (q0 A) :=
+  fun i => isClosed_Icc.mem_of_tendsto (tendsto_pi_nhds.mp (H_limit A) i)
+    (Eventually.of_forall (fun k => H_cube A k i))
+
+lemma q0_eq : q0 A = mask A (q0 A) := by
+  have hc : Continuous (mask A) := by
+    apply continuous_pi
+    intro i
+    unfold mask
+    by_cases hi : i ∈ A
+    · simp only [if_pos hi]; exact continuous_const
+    · simp only [if_neg hi]; exact (continuous_apply i).comp G_cont
+  exact tendsto_nhds_unique ((H_limit A).comp (tendsto_add_atTop_nat 1))
+    ((hc.tendsto _).comp (H_limit A))
+
+lemma stage_succ (n : ℕ) : stage A (n+1) = G (stage A n) := by
+  simp only [stage,shift,Function.iterate_succ_apply']
+
+lemma stage_cube (n : ℕ) : Cube (stage A n) := by
+  induction n with
+  | zero => exact q0_cube A
+  | succ n ih => rw [stage_succ]; exact G_cube ih
+
+lemma stage_mono : Monotone (stage A) := by
+  apply monotone_nat_of_le_succ
+  intro n
+  induction n with
+  | zero =>
+    rw [stage_succ]
+    change q0 A ≤ G (q0 A)
+    intro i
+    conv => lhs; rw [q0_eq A, mask]
+    split
+    · exact (G_cube (q0_cube A) i).1
+    · exact le_rfl
+  | succ n ih =>
+    rw [stage_succ A (n+1)]
+    exact (stage_succ A n).le.trans (G_mono (stage_cube A n) (stage_cube A _) ih)
+
+/-- The inner limit is the probability of no A from generation n on.
+The outer limit is the probability of eventual absence. -/
+theorem window_limits :
+    (∀ n, Tendsto (fun k => shift n (H A k)) atTop (𝓝 (stage A n))) ∧
+    Tendsto (stage A) atTop (𝓝 (extinction A)) := by
+  constructor
+  · intro n
+    exact ((G_cont.iterate n).tendsto _).comp (H_limit A)
+  · apply tendsto_pi_nhds.mpr
+    intro i
+    apply tendsto_atTop_ciSup (f := fun n => stage A n i) (fun _ _ h => stage_mono A h i)
+    exact ⟨1, by rintro _ ⟨n,rfl⟩; exact (stage_cube A n i).2⟩
+
+lemma extinction_cube : Cube (extinction A) :=
+  fun i => isClosed_Icc.mem_of_tendsto (tendsto_pi_nhds.mp (window_limits A).2 i)
+    (Eventually.of_forall (fun n => stage_cube A n i))
+
+theorem extinction_fixed : extinction A = G (extinction A) := by
+  have h := (window_limits A).2
+  exact tendsto_nhds_unique (h.comp (tendsto_add_atTop_nat 1))
+    (((G_cont.tendsto _).comp h).congr' (Eventually.of_forall fun n => (stage_succ A n).symm))
+
+lemma step_b (n : ℕ) : advance n * b (n+1) = b n := div_mul_cancel₀ _ (b_bounds _).1.ne'
+
+lemma upper_step (c : Bool) (n : ℕ) (hu : Cube u)
+    (h : u (lane c (n+1)) ≤ 1-b (n+1)) : G u (lane c n) ≤ 1-b n := by
+  rw [G]
+  linarith only [step_b n,mul_le_mul_of_nonneg_left h (advancing n).1.le,
+    mul_le_mul_of_nonneg_left (hu y).2 (sub_nonneg.mpr (advancing n).2.le)]
+
+lemma q0_upper (c : Bool) (n k : ℕ) (hk : lane c (n+k) ∈ A) :
+    q0 A (lane c n) ≤ 1-b n := by
+  induction k generalizing n with
+  | zero =>
+    rw [Nat.add_zero] at hk
+    rw [q0_eq A,mask,if_pos hk]
+    exact sub_nonneg.mpr (b_bounds _).2
+  | succ k ih =>
+    have h := ih (n+1) (by rw [show n+1+k = n+(k+1) by omega]; exact hk)
+    conv => lhs; rw [q0_eq A,mask]
+    split
+    · exact sub_nonneg.mpr (b_bounds _).2
+    · exact upper_step c n (q0_cube A) h
+
+lemma q0_lower (c : Bool) (n : ℕ) (hn : ∀ j ≥ n, lane c j ∉ A) :
+    b n ≤ q0 A (lane c n) := by
+  apply ge_of_tendsto (tendsto_pi_nhds.mp (H_limit A) (lane c n))
+  apply Eventually.of_forall
+  intro k
+  induction k generalizing n with
+  | zero => exact (b_bounds n).2
+  | succ k ih =>
+    rw [H,mask,if_neg (hn n le_rfl),G]
+    apply le_add_of_le_of_nonneg
+    · exact (step_b n).symm.le.trans (mul_le_mul_of_nonneg_left
+        (ih (n+1) (fun j hj => hn j (by omega))) (advancing n).1.le)
+    · exact mul_nonneg (sub_nonneg.mpr (advancing n).2.le) (H_cube A k y).1
+
+def Quiet (c : Bool) := ∃ n : ℕ, ∀ j ≥ n, lane c j ∉ A
+open scoped Classical in
+def flag (c : Bool) : ℝ := if Quiet A c then 1 else 0
+
+lemma flag_binary (c : Bool) : flag A c = 0 ∨ flag A c = 1 := by
+  unfold flag; split <;> simp
+
+theorem extinction_limit (c : Bool) :
+    Tendsto (fun n => extinction A (lane c n)) atTop (𝓝 (flag A c)) := by
+  unfold flag
+  split
+  next h =>
+    obtain ⟨n,hn⟩ := h
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le' b_limit tendsto_const_nhds
+    · filter_upwards [eventually_ge_atTop n] with k hk
+      have h₀ := q0_lower A c k (fun j hj => hn j (hk.trans hj))
+      exact ge_of_tendsto (tendsto_pi_nhds.mp (window_limits A).2 (lane c k))
+        (Eventually.of_forall fun l => h₀.trans (stage_mono A (Nat.zero_le l) _))
+    · exact Eventually.of_forall (fun n => (extinction_cube A _).2)
+  next h =>
+    unfold Quiet at h
+    push_neg at h
+    have h₀ (i n : ℕ) : stage A i (lane c n) ≤ 1-b n := by
+      induction i generalizing n with
+      | zero =>
+        obtain ⟨j,hj,hj'⟩ := h n
+        exact q0_upper A c n (j-n) (by rw [Nat.add_sub_of_le hj]; exact hj')
+      | succ i ih =>
+        rw [stage_succ]
+        exact upper_step c n (stage_cube A i) (ih (n+1))
+    have t := b_limit.const_sub 1
+    rw [sub_self] at t
+    apply tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds t
+    · exact fun n => (extinction_cube A _).1
+    · intro n
+      exact le_of_tendsto (tendsto_pi_nhds.mp (window_limits A).2 (lane c n))
+        (Eventually.of_forall fun i => h₀ i n)
+
+lemma fixed_lane (h : Cube u) (he : u = G u) (c : Bool) :
+    Lane (u y) (fun n => u (lane c n)) := by
+  refine ⟨fun n => h _,fun n => ?_⟩
+  have hl := congrFun he (lane c n)
+  rw [G,advance] at hl
+  dsimp only
+  linear_combination hl
+
+/-- Equivalence with the coordinate projection of the actual infinite PGF. -/
+theorem fixed_projection (s t : ℝ) :
+    Projection s t ↔ ∃ u, Cube u ∧ u = G u ∧ u x = s ∧ u y = t := by
+  constructor
+  · rintro ⟨hs,ht,X,Y,hX,hY,h₁,h₂⟩
+    let w : Vec := fun i => match i with
+      | x => s
+      | y => t
+      | lane false n => X n
+      | lane true n => Y n
+    refine ⟨w,?_,?_,rfl,rfl⟩
+    · rintro (_|_|⟨c,n⟩)
+      · exact hs
+      · exact ht
+      · cases c
+        · exact hX.1 n
+        · exact hY.1 n
+    · funext i
+      cases i with
+      | x => exact h₁
+      | y => exact h₂
+      | lane c n =>
+        cases c <;> simp only [G,w,advance]
+        · linear_combination hX.2 n
+        · linear_combination hY.2 n
+  · rintro ⟨v,h,hg,rfl,rfl⟩
+    exact ⟨h x,h y,_,_,fixed_lane h hg false,fixed_lane h hg true,congrFun hg x,congrFun hg y⟩
+
+theorem extinction_tail (c : Bool) (n : ℕ) :
+    extinction A (lane c n) = (1-b n) * extinction A y + b n * flag A c := by
+  have hw := extinction_cube A
+  obtain ⟨v,_,hv⟩ := (affine_lane_iff (hw y)).mp (fixed_lane hw (extinction_fixed A) c)
+  have t : Tendsto (fun n => extinction A (lane c n)) atTop (𝓝 v) := by
+    have l := ((b_limit.const_sub 1).mul_const (extinction A y)).add (b_limit.mul_const v)
+    simp only [sub_self,zero_mul,one_mul,zero_add] at l
+    exact l.congr' (Eventually.of_forall fun n => (hv n).symm)
+  rw [← tendsto_nhds_unique t (extinction_limit A c)]
+  exact hv n
+
+theorem extinction_lines :
+    extinction A x - extinction A y / 8 = 1/2 + 3/16 * (flag A false + flag A true) := by
+  have he := congrFun (extinction_fixed A) x
+  rw [G,xBase,extinction_tail,extinction_tail,show b 0 = 3/4 by norm_num [b]] at he
+  linarith
+
+/-- A whole open strip around the corner is disjoint from every extinction vector. -/
+theorem forbidden_strip :
+    extinction A x - extinction A y / 8 ∉ Ioo (1/2:ℝ) (11/16) := by
+  rw [extinction_lines]
+  rcases flag_binary A false with h|h <;> rcases flag_binary A true with k|k <;>
+    norm_num [h,k]
+
+#print axioms law_valid
+#print axioms irreducible
+#print axioms pgf
+#print axioms fixed_projection
+#print axioms window_limits
+#print axioms extinction_fixed
+#print axioms extinction_tail
+#print axioms forbidden_strip
+end B02
+end
